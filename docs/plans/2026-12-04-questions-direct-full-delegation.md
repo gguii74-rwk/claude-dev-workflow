@@ -111,7 +111,7 @@ Windows에서는 `tests/orchestrate`를 돌리지 않는다(가짜 `orca`가 실
 |---|-------|--------|------|------|---------|
 | 01 | 감시 시험 갱신 · `key` 시험 삭제 (RED) | [x] | [task-01](2026-12-04-questions-direct-full-delegation/task-01-watch-tests-red.md) | — | `ebb3fc7` — 시험 69 → 67(key 13 삭제 · 신규 11 · 갱신 9) · RED 18(옛 판정 17 · key usage 1) · 고아 상수 `QP` 1줄 삭제 · 검토 승인(Minor 5) |
 | 02 | `watch` 열린 창 처리 · `key` 삭제 (GREEN) | [x] | [task-02](2026-12-04-questions-direct-full-delegation/task-02-watch-open-window.md) | 01 | `f9782d1` — S1~S9 그대로 · 67/67(3회 연속) · 훅 11/11 · 스크립트 19,345 → 17,508B · `alive` 출력 무변경 · 검토 승인(Minor 3) |
-| 03 | review-loop §위임 모드 다시 쓰기 | [ ] | [task-03](2026-12-04-questions-direct-full-delegation/task-03-review-loop-delegated.md) | — | |
+| 03 | review-loop §위임 모드 다시 쓰기 | [x] | [task-03](2026-12-04-questions-direct-full-delegation/task-03-review-loop-delegated.md) | — | `7f7cb34` — E1~E10 그대로 · 87,170 → 89,900B(가조립과 같음) · AC6 ①~⑧ · AC15 13종 · 「수동」은 §4 1곳 · 검토 승인(Minor 4 — spec에서 옮긴 빈 곳 1 포함 · 최종 검토로) |
 | 04 | 트랙 지시문 틀 1.7.0 구성 | [ ] | [task-04](2026-12-04-questions-direct-full-delegation/task-04-track-prompt-template.md) | 03 | |
 | 05 | 메인 위임 절차 참조 문서 신설 | [ ] | [task-05](2026-12-04-questions-direct-full-delegation/task-05-delegation-reference.md) | — | |
 | 06 | orchestrate SKILL.md | [ ] | [task-06](2026-12-04-questions-direct-full-delegation/task-06-orchestrate-skill-md.md) | 05 | |
