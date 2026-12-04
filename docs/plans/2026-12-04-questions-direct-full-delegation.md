@@ -109,7 +109,7 @@ Windows에서는 `tests/orchestrate`를 돌리지 않는다(가짜 `orca`가 실
 
 | # | title | status | file | deps | outcome |
 |---|-------|--------|------|------|---------|
-| 01 | 감시 시험 갱신 · `key` 시험 삭제 (RED) | [ ] | [task-01](2026-12-04-questions-direct-full-delegation/task-01-watch-tests-red.md) | — | |
+| 01 | 감시 시험 갱신 · `key` 시험 삭제 (RED) | [x] | [task-01](2026-12-04-questions-direct-full-delegation/task-01-watch-tests-red.md) | — | `ebb3fc7` — 시험 69 → 67(key 13 삭제 · 신규 11 · 갱신 9) · RED 18(옛 판정 17 · key usage 1) · 고아 상수 `QP` 1줄 삭제 · 검토 승인(Minor 5) |
 | 02 | `watch` 열린 창 처리 · `key` 삭제 (GREEN) | [ ] | [task-02](2026-12-04-questions-direct-full-delegation/task-02-watch-open-window.md) | 01 | |
 | 03 | review-loop §위임 모드 다시 쓰기 | [ ] | [task-03](2026-12-04-questions-direct-full-delegation/task-03-review-loop-delegated.md) | — | |
 | 04 | 트랙 지시문 틀 1.7.0 구성 | [ ] | [task-04](2026-12-04-questions-direct-full-delegation/task-04-track-prompt-template.md) | 03 | |
