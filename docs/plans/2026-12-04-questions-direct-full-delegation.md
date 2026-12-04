@@ -131,7 +131,7 @@ Windows에서는 `tests/orchestrate`를 돌리지 않는다(가짜 `orca`가 실
 
 | # | title | status | file | deps | outcome |
 |---|-------|--------|------|------|---------|
-| 10 | 릴리스 1.7.0 — **9단계, SDD 디스패치 대상 아님** | [ ] | [task-10](2026-12-04-questions-direct-full-delegation/task-10-release-1-7-0.md) | 01~09 + review-loop(impl) 종결 | |
+| 10 | 릴리스 1.7.0 — **9단계, SDD 디스패치 대상 아님** | [x] | [task-10](2026-12-04-questions-direct-full-delegation/task-10-release-1-7-0.md) | 01~09 + review-loop(impl) 종결 | 릴리스 커밋 `b70200a`(plugin.json version만 · 1.6.1 → 1.7.0 · 본문 릴리스 안내 4줄 · AI 서명 0) · **미push** · 게이트 ① impl 절로 좁혀 1(「이월 확인 C5로 닫힘」 행 눈 확인 — task 원문 grep은 절을 가리지 않아 plan ledger 종결 행까지 2) · ② `확인 대기` 0 · ③ `node --check` OK · orchestrate 70/70/0 · 훅 11/11/0(결과 줄 `ℹ` 패턴 · 기대값 70은 impl ledger R3-F4 후속) · 분량 review-loop 90,003B · orchestrate 17,384B · `$숫자` 0 · AI 서명 0 · 간헐 실패 조사(사용자 답) = orchestrate 시험 20회 전부 70/70 — 재현되지 않음(20/20) · task 파일과 다르게 한 것(9 세션 지시문 4절): 게이트 ① 절 한정 · ③ 기대값 70과 `ℹ` 패턴 · 20회 반복 · 7 최종 검토가 넘긴 5건은 사용자 답대로 다음 트랙 |
 | 11 | AC13 실측 ① · ② — **트랙 완료 조건** | [ ] | [task-11](2026-12-04-questions-direct-full-delegation/task-11-ac13-field-check.md) | 10 + push · 머지 · 설치 갱신 | |
 
 task-10은 8 review-loop(impl)가 성공 종결한 뒤 새 세션이, task-11은 push · 머지 · 설치 갱신(사용자 확인) 뒤 새로 띄운 메인 세션 아래에서 단독 실행한다. **완료 권위 = 이 커밋된 표 + 각 task의 AC.**
