@@ -158,6 +158,29 @@ task-10은 8 review-loop(impl)가 성공 종결한 뒤 새 세션이, task-11은
 
 spec §2 범위 표의 모든 행 = SC-1의 task로 덮인다(spec 문서 행 = 10 · 11 · 각 단계의 기록). §6 릴리스 절차 = task-10(게이트 · version · 안내 · 승인 대기) · task-11(실측 · 기록).
 
+## 적대검증 ledger (plan)
+
+보안 크리티컬: yes (호출자 지정) — 접촉면 = 사람을 부르는 안전장치의 경계(누가 답하나 · 언제 멈추나 · 끝 확인) — spec 루프와 같은 값(D65)
+
+- 루프: `/review-loop --phase plan --security yes --auto-rounds 3 --base ec84ac0` · 실행 예산 `--max 5` · `--confirm-rounds 2` · `--auto-rounds 3` · base = `ec84ac0`(SHA `ec84ac0876d3c88f8b71b900366393a58196ec3e`) · 세션 모드 `delegated`(설치본 1.6.1 규칙으로 돈다 — 위험군은 묻는다)
+- 관문: 내용 관문 충족 · 형식 관문 — 이 repo에는 분할 plan 규약을 적은 CLAUDE.md/AGENTS.md가 없어 ①②④는 적용 대상 밖이나 모두 충족(Execution contract 블록 = 설치본 writing-plans-split canonical과 글자 일치 · §Shared Contracts · status/outcome 컬럼) · ③ spec ledger fingerprint 컬럼 있음 · 대장 승계 = spec · plan 대장 `확인 대기` 0행
+- score 산식 = Σ weight(아직 수정되지 않은 미판정 blocking · 미확인 FIXED 큐 제외) — critical 4 · high 3 · medium 1
+
+### 라운드 기록
+
+| 라운드 | 종류 | 신규 blocking(c/h/m) | 잔존 | score | 미확인 FIXED 큐 | 적대 verdict |
+|---|---|---|---|---|---|---|
+| R1 | 적대(자동) | 0 / 0 / 2 | — | 2 | 2 | needs-attention |
+
+### finding
+
+| fingerprint | severity | disposition | 근거 |
+|---|---|---|---|
+| R1-F1 · task-04 틀 5절 · 「프로젝트 규약의 --max를 지시문에 나를 빈칸이 없다」 · 「틀에 --max 빈칸 · task-06 인자 목록 · task-09 검사」 | medium | FIXED `843f671` | D67(「프로젝트 규약이 다른 값을 정했으면 그 값」)을 지시문이 나르지 못하는 빈 곳 — task-04 T1 5절에 `{{ --max n — 프로젝트 규약이 기본값(5)과 다른 적대 상한을 정했을 때만, 아니면 지운다}}` · task-06 O8을 ① 4의 「인자 4종 … 을 넣고(프로젝트 규약이 `--max`를 정했으면 그것도)」로 넓힘 · task-04 · 06 · 09 검사 줄 추가 · 가조립 orchestrate 16,877 → 16,935B · 틀 8,391 → 8,508B(SC-4 · task-06 AC 갱신) |
+| R1-F2 · task-11 Step 1 · 「AC13 전제를 캐시 디렉터리로 확인해 구버전 활성 설치를 놓친다」 · 「installed_plugins.json의 활성 엔트리 · installPath로 확인」 | medium | FIXED `843f671` | 캐시 glob → installed_plugins.json에서 그 경로에 적용되는 엔트리(project·local 일치 > user > managed)와 installPath의 plugin.json 버전을 메인 체크아웃 · 워크트리 둘 다 확인 · 아니면 관찰 시작 안 함 · 트랙 세션도 갱신 뒤 띄운 것인지 확인 · 기록 「관찰 기기」 줄에 활성 스코프 · 판(이 기기에서 시험 실행 — `ACTIVE user 1.6.1 plugin.json 1.6.1`) |
+
+미확인 FIXED 큐: R1-F1 · R1-F2 (2건)
+
 ## 확인 대기 대장
 
 | # | 일시 | phase·지점 | 질문 요지(쉬운 말 1줄) | 채택 선택지 | 출처 | 상태 |
