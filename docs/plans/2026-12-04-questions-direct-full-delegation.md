@@ -113,7 +113,7 @@ Windows에서는 `tests/orchestrate`를 돌리지 않는다(가짜 `orca`가 실
 | 02 | `watch` 열린 창 처리 · `key` 삭제 (GREEN) | [x] | [task-02](2026-12-04-questions-direct-full-delegation/task-02-watch-open-window.md) | 01 | `f9782d1` — S1~S9 그대로 · 67/67(3회 연속) · 훅 11/11 · 스크립트 19,345 → 17,508B · `alive` 출력 무변경 · 검토 승인(Minor 3) |
 | 03 | review-loop §위임 모드 다시 쓰기 | [x] | [task-03](2026-12-04-questions-direct-full-delegation/task-03-review-loop-delegated.md) | — | `7f7cb34` — E1~E10 그대로 · 87,170 → 89,900B(가조립과 같음) · AC6 ①~⑧ · AC15 13종 · 「수동」은 §4 1곳 · 검토 승인(Minor 4 — spec에서 옮긴 빈 곳 1 포함 · 최종 검토로) |
 | 04 | 트랙 지시문 틀 1.7.0 구성 | [x] | [task-04](2026-12-04-questions-direct-full-delegation/task-04-track-prompt-template.md) | 03 | `e57500a` — T1 바이트 일치 · 3,952 → 8,508B · 고정 절 3개 · AC15 14종 양쪽 확인 · 「대리 채택」·「수동」 0 · 검토 승인(Minor 5 — 요약이라 생긴 누락 · 최종 검토로) |
-| 05 | 메인 위임 절차 참조 문서 신설 | [ ] | [task-05](2026-12-04-questions-direct-full-delegation/task-05-delegation-reference.md) | — | |
+| 05 | 메인 위임 절차 참조 문서 신설 | [x] | [task-05](2026-12-04-questions-direct-full-delegation/task-05-delegation-reference.md) | — | `c4f5e8e` + 검토 수정 `0888eb8` — 9,588B(가조립과 같음) → §7 조용함 괄호를 「멈춤 때만 — 1의 알림 · 4의 경우 · SKILL.md 절차가 보고·멈춤을 정한 자리」로 넓힘(대장 13행 · spec §3c-3 7 문구와 다름) → 9,657B · AC7 8항목 · 재검토 승인 |
 | 06 | orchestrate SKILL.md | [ ] | [task-06](2026-12-04-questions-direct-full-delegation/task-06-orchestrate-skill-md.md) | 05 | |
 | 07 | dev-cycle 세션 모드 · 결정 기록 | [ ] | [task-07](2026-12-04-questions-direct-full-delegation/task-07-dev-cycle.md) | — | |
 | 08 | README 3종 | [ ] | [task-08](2026-12-04-questions-direct-full-delegation/task-08-readme.md) | 05 | |
