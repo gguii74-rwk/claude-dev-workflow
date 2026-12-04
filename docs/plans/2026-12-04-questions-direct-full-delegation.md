@@ -207,6 +207,24 @@ spec §2 범위 표의 모든 행 = SC-1의 task로 덮인다(spec 문서 행 = 
 
 **종결(2026-12-04)**: 미확인 FIXED 큐 0 · 미판정 blocking 0 · 최종 verdict pass — 적대 5라운드(R1~R4 일반 · R5 복귀 예약분) · 확인 2라운드(C1 일반 · C2 재진입 예약분) · FIXED 4(R1-F1 · R1-F2 · R2-F3 · R3-F4 — R1-F2는 추천 자동 채택(위임)으로 재수정) · ACCEPTED 0 · DEFERRED_TO_IMPL 0 · OUT_OF_SCOPE 0 · DUPLICATE 0 · 남은 low 0 · 추천 자동 채택(위임) 1건(감사 미수행 0 — C2 감사 이상 없음) — 대장 10행
 
+## 적대검증 ledger (impl)
+
+보안 크리티컬: yes (호출자 지정) — 접촉면 = 사람을 부르는 안전장치의 경계(누가 답하나 · 언제 멈추나 · 끝 확인) — spec · plan 루프와 같은 값(D65)
+
+- 루프: `/review-loop --phase impl --security yes --auto-rounds 3 --base 9a5efa4` · 실행 예산 `--max 5` · `--confirm-rounds 2` · `--auto-rounds 3` · base = `9a5efa4`(SHA `9a5efa43984c4fe34f1281ddd3a3c0739b9f0c46` — task-01 RED `ebb3fc7`의 부모 · 구현 커밋만) · 입도 = 통합 1회(task-01~09) · 세션 모드 `delegated`(설치본 1.6.1 규칙으로 돈다 — 위험군은 묻는다)
+- §1 게이트(SC-6 · 루프 시작 HEAD `8fb8c4a`): `node --check` OK · orchestrate 시험 67/67 · 훅 시험 11/11 · review-loop SKILL.md 89,803B(≤ 90,005) · orchestrate SKILL.md 17,197B(≤ 17,408) · `$숫자` 0 · AI 서명 0 · 대장 승계 = spec · plan 대장 `확인 대기` 0행
+- score 산식 = Σ weight(아직 수정되지 않은 미판정 blocking · 미확인 FIXED 큐 제외) — critical 4 · high 3 · medium 1
+
+### 라운드 기록
+
+| 라운드 | 종류 | 신규 blocking(c/h/m) | 잔존 | score | 미확인 FIXED 큐 | 적대 verdict |
+|---|---|---|---|---|---|---|
+
+### finding
+
+| fingerprint | severity | disposition | 근거 |
+|---|---|---|---|
+
 ## 확인 대기 대장
 
 | # | 일시 | phase·지점 | 질문 요지(쉬운 말 1줄) | 채택 선택지 | 출처 | 상태 |
