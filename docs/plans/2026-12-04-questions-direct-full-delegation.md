@@ -115,7 +115,7 @@ Windows에서는 `tests/orchestrate`를 돌리지 않는다(가짜 `orca`가 실
 | 04 | 트랙 지시문 틀 1.7.0 구성 | [x] | [task-04](2026-12-04-questions-direct-full-delegation/task-04-track-prompt-template.md) | 03 | `e57500a` — T1 바이트 일치 · 3,952 → 8,508B · 고정 절 3개 · AC15 14종 양쪽 확인 · 「대리 채택」·「수동」 0 · 검토 승인(Minor 5 — 요약이라 생긴 누락 · 최종 검토로) |
 | 05 | 메인 위임 절차 참조 문서 신설 | [x] | [task-05](2026-12-04-questions-direct-full-delegation/task-05-delegation-reference.md) | — | `c4f5e8e` + 검토 수정 `0888eb8` — 9,588B(가조립과 같음) → §7 조용함 괄호를 「멈춤 때만 — 1의 알림 · 4의 경우 · SKILL.md 절차가 보고·멈춤을 정한 자리」로 넓힘(대장 13행 · spec §3c-3 7 문구와 다름) → 9,657B · AC7 8항목 · 재검토 승인 |
 | 06 | orchestrate SKILL.md | [x] | [task-06](2026-12-04-questions-direct-full-delegation/task-06-orchestrate-skill-md.md) | 05 | `2bff61a` — O1~O13 그대로 · 17,328 → 17,154B(가조립과 같음 · 여유 254B) · 시작 자가 점검 `ec84ac0`과 diff 0 · 「수동」은 ② 「수동 감시」 1곳 · 67/67 · 검토 승인(Minor 3) |
-| 07 | dev-cycle 세션 모드 · 결정 기록 | [ ] | [task-07](2026-12-04-questions-direct-full-delegation/task-07-dev-cycle.md) | — | |
+| 07 | dev-cycle 세션 모드 · 결정 기록 | [x] | [task-07](2026-12-04-questions-direct-full-delegation/task-07-dev-cycle.md) | — | `ac132de` — C1~C3 그대로 · 16,444 → 17,003B(가조립과 같음) · 폴백 신호 ② `ec84ac0`과 diff 0 · 「대행」·「수동」 0 · 검토 승인(Minor 2) |
 | 08 | README 3종 | [ ] | [task-08](2026-12-04-questions-direct-full-delegation/task-08-readme.md) | 05 | |
 | 09 | 교차 검증 AC1~AC15 | [ ] | [task-09](2026-12-04-questions-direct-full-delegation/task-09-cross-check.md) | 01~08 | |
 
