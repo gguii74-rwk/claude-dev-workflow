@@ -136,6 +136,29 @@ done; echo "보호 문자열 검사 끝"
 diff <(git show 1b06f50:"$f" | grep -E '^#') <(grep -E '^#' "$f") && echo "절 이름 무변경"
 ```
 
+**적용본 대조(D28 · AC8 — 같은 덩어리에 섞인 추가 줄까지 잡는다)**: 위 행 집합 · 순수 삽입 검사는 허용된 치환과 같은 덩어리에 끼운 줄을 놓친다. 그래서 기준본(`1b06f50`)에 task-06의 편집 블록을 — task-06 outcome에 적힌 되돌린 건은 빼고 — 대입한 결과가 지금 파일과 글자 그대로 같은지 본다(되돌린 건 ID를 인자로 준다 · 없으면 인자 없이). 기대 `일치`:
+
+```bash
+python3 - dev-workflow/skills/review-loop/SKILL.md <되돌린 건 ID …> <<'PY'
+import re,subprocess,sys
+R=set(sys.argv[2:])                      # 되돌린 건 ID(task-06 outcome — 없으면 비움)
+T='docs/plans/2026-12-05-post-1-7-0-followups/task-06-review-loop-trim.md'
+F='dev-workflow/skills/review-loop/SKILL.md'
+t=open(T,encoding='utf-8').read()
+s=subprocess.run(['git','show','1b06f50:'+F],capture_output=True,text=True,check=True).stdout
+blk=re.findall(r'\*\*찾을 문구\((\w+)\)\*\*\n````text\n(.*?)\n````\n\*\*바꿀 문구\(\1\)\*\*([^\n]*)\n(?:````text\n(.*?)\n````)?',t,re.S)
+assert len(blk)==19,len(blk)
+for i,o,tail,n in blk:
+    if i in R: continue
+    if n=='' and '없음' in tail: o,n=o+'\n',''   # B9 — 바꿀 문구 없음 = 줄째 삭제
+    assert s.count(o)==1,(i,s.count(o)); s=s.replace(o,n)
+a=open(sys.argv[1],encoding='utf-8',newline='').read().replace('\r\n','\n')
+print('일치' if a==s else '어긋남 — 기대 %dB · 실제 %dB'%(len(s.encode()),len(a.encode())))
+PY
+```
+
+`어긋남`이면 어긋남이다(Step 10 — 그 파일을 task-06 편집 블록대로 되돌린다). 대입 중 `assert`가 실패하면(찾을 문구가 기준본에 정확히 1회가 아님) 블록 자체가 어긋난 것이라 고치지 말고 보고한다.
+
 task-06 「줄이는 건 표」가 19건 모두 전 · 후 · 남는 자리를 담고 있는지 본다(구현 검토의 재료 — AC8).
 
 ### Step 9 — AC10 · AC13 (게이트 · 공개 저장소)
