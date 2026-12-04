@@ -187,7 +187,7 @@ async function watch(handle, maxSeconds, consumed, env) {
   if (first.stale) throw new Fail(`핸들이 stale이다(${STALE_CODE}) — alive로 확인하라`);
   idle(env, handle); // 자가 점검 — idle 플래그 존재 확인
   let lines = first.lines;
-  // 첫 화면이 열린 창이면 기준이 없다 — 창이 닫힌 첫 화면이 기준이 된다(그 화면의 표지가 --consumed와 같으면 변화로 세지 않는다 · impl R2-F2)
+  // 첫 화면이 열린 창이면 기준이 없다 — 창이 닫힌 첫 화면이 기준이 되고 그것은 변화가 아니다(닫힌 화면에서 시작할 때와 같은 규칙 · impl R2-F2 · R3-F1)
   const isOpen = (ls) => inputElements(ls).dialogKind !== null;
   let startHash = isOpen(lines) ? null : hash(bodyLines(lines));
   let last = startHash;
@@ -217,10 +217,8 @@ async function watch(handle, maxSeconds, consumed, env) {
     const cur = hash(bodyLines(lines));
     // 열린 창 화면은 본문 전체라 해시가 늘 다르다 — 창이 없는 화면의 변화만 센다(그러지 않으면 창이 열렸다 닫히기만 해도 소비한 표지가 다시 나온다 · impl R1-F2)
     if (!isOpen(lines)) {
-      if (startHash === null) {
-        startHash = cur;
-        if (consumed === null || lastMarker(bodyLines(lines)) !== normalizeMarker(consumed)) changed = true;
-      } else if (cur !== startHash) changed = true;
+      if (startHash === null) startHash = cur;
+      else if (cur !== startHash) changed = true;
     }
     v = classify(lines, consumed, changed);
     if (v) return emit(v.verdict, lines, v.marker);
