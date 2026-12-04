@@ -170,6 +170,7 @@ spec §2 범위 표의 모든 행 = SC-1의 task로 덮인다. §6 릴리스 절
 |---|---|---|---|---|---|---|---|
 | R1 | 0 | 2 | 4 | 6 / 0 | 10 | 1 → 7 | needs-attention |
 | R2 | 0 | 1 | 3 | 4 / 0 | 6 | 7 → 11 | needs-attention |
+| R3 | 0 | 1 | 3 | 4 / 0 | 6 | 11 → 15 | needs-attention |
 
 | # | fingerprint (file · title · recommendation 요지) | sev | disposition | 근거 |
 |---|---|---|---|---|
@@ -187,7 +188,14 @@ spec §2 범위 표의 모든 행 = SC-1의 task로 덮인다. §6 릴리스 절
 | R2-F4 | task-09 · 버전 커밋 뒤 세션이 끊기면 재개할 수 없음 · 기존 릴리스 커밋을 검증하고 기록 단계부터 | medium | FIXED `7b81bf1` | Step 4 머리에 재개 분기 — `release: 1.7.1` 커밋이 한 줄이면 plugin.json 1줄 바꿈 · 본문 3줄을 검증해 Step 5부터 · 둘 이상이거나 어긋나면 멈춤 |
 
 - 적대 비재출현(R2 — 참고 신호 · 큐에서 빼지 않는다): R1-F1~F6 · M2(R2-F2는 R1-F1과 같은 §8 인계 지점의 다른 지적).
-- 미확인 FIXED 큐(11): M2(`1ebd6e5`) · R1-F1~F6(`c6b1203`) · R2-F1~F4(`7b81bf1`).
+| R3-F1 | 엔트리포인트 SDD 밖 task · task-09 · 마지막 확인만으로 릴리스 커밋을 만들 수 있음(D13 = 릴리스도 건마다 사용자 승인) · 릴리스 승인을 따로 받아 기록하고 task-09가 확인 | high | FIXED `d4fbd0a` | 엔트리포인트 deps · 문단에 「사용자가 릴리스 1.7.1을 승인한 뒤(메인이 받아 그 세션 지시문 기결정 절에 싣는다)」 · task-09 Deps · Step 0-1(승인이 없으면 멈춤 · 위임은 묻지 않음) · AC · 주의. spec §6의 릴리스 문장은 「push · 머지 · 설치 갱신은 … 건마다 승인」으로 적혀 릴리스를 빼고 있지만 D13 원문이 릴리스를 넣으므로 plan은 D13을 따른다(spec §6은 이 단계 편집 범위 밖 — 고치지 않음) |
+| R3-F2 | task-08 Step 10 · 정정 경로가 `commit -am`이라 SC-5 분량 검사가 정정 전 blob을 잼 · 정정 파일을 먼저 스테이징하고 검사한 인덱스를 커밋 | medium | FIXED `d4fbd0a` | `git add <고친 파일>` → `git diff --cached --stat` → SC-5 + 영향 Step → `git commit -m`(`-a` 없이) |
+| R3-F3 | task-09 Step 4 · 단독 커밋 검사(`git diff --stat`)가 이미 스테이징된 다른 파일을 못 봄 · 스테이징 뒤 `--cached` 전체로 확인 | medium | FIXED `d4fbd0a` | `git status --short` 한 줄 · `git add` 뒤 `git diff --cached --stat` plugin.json뿐 · `--cached` 바뀐 줄 두 줄(version)뿐 · 다르면 멈춤 |
+| R3-F4 | task-09 · 재개 분기가 게이트 ③(매니페스트 무변경) 뒤에 있어 재개가 막히고 · SC-5에는 중첩 매니페스트 검사가 없음 · 게이트 전에 판별 | medium | FIXED `d4fbd0a` | Step 0-2 재개 판별(0줄 새 경로 · 1줄 검증 뒤 게이트 다시(매니페스트 줄 빼고) · Step 5부터 · 2줄 이상 멈춤) · 게이트 ③ 새 경로에 `git diff --exit-code 1b06f50 -- dev-workflow/.claude-plugin` |
+
+- 적대 비재출현(R3): R1-F1~F6 · R2-F1~F4 · M2(R3-F2는 R2-F1과 같은 「스테이징한 blob」 계열의 다른 경로 · R3-F4는 R2-F4의 재개 분기 위치).
+- auto-rounds 경계(적대 소진 3): batch ESCALATE 적재 0건 — flush할 것 없음 · 이후 정밀 모드.
+- 미확인 FIXED 큐(15): M2(`1ebd6e5`) · R1-F1~F6(`c6b1203`) · R2-F1~F4(`7b81bf1`) · R3-F1~F4(`d4fbd0a`).
 - 루프 직접 판정: 없음 · 추천 자동 채택(위임): 없음.
 
 ## 확인 대기 대장
