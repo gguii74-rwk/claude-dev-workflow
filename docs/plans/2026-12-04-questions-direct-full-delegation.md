@@ -171,6 +171,7 @@ spec §2 범위 표의 모든 행 = SC-1의 task로 덮인다(spec 문서 행 = 
 | 라운드 | 종류 | 신규 blocking(c/h/m) | 잔존 | score | 미확인 FIXED 큐 | 적대 verdict |
 |---|---|---|---|---|---|---|
 | R1 | 적대(자동) | 0 / 0 / 2 | — | 2 | 2 | needs-attention |
+| R2 | 적대(자동) | 0 / 0 / 1 | — | 1 | 3 | needs-attention |
 
 ### finding
 
@@ -179,7 +180,11 @@ spec §2 범위 표의 모든 행 = SC-1의 task로 덮인다(spec 문서 행 = 
 | R1-F1 · task-04 틀 5절 · 「프로젝트 규약의 --max를 지시문에 나를 빈칸이 없다」 · 「틀에 --max 빈칸 · task-06 인자 목록 · task-09 검사」 | medium | FIXED `843f671` | D67(「프로젝트 규약이 다른 값을 정했으면 그 값」)을 지시문이 나르지 못하는 빈 곳 — task-04 T1 5절에 `{{ --max n — 프로젝트 규약이 기본값(5)과 다른 적대 상한을 정했을 때만, 아니면 지운다}}` · task-06 O8을 ① 4의 「인자 4종 … 을 넣고(프로젝트 규약이 `--max`를 정했으면 그것도)」로 넓힘 · task-04 · 06 · 09 검사 줄 추가 · 가조립 orchestrate 16,877 → 16,935B · 틀 8,391 → 8,508B(SC-4 · task-06 AC 갱신) |
 | R1-F2 · task-11 Step 1 · 「AC13 전제를 캐시 디렉터리로 확인해 구버전 활성 설치를 놓친다」 · 「installed_plugins.json의 활성 엔트리 · installPath로 확인」 | medium | FIXED `843f671` | 캐시 glob → installed_plugins.json에서 그 경로에 적용되는 엔트리(project·local 일치 > user > managed)와 installPath의 plugin.json 버전을 메인 체크아웃 · 워크트리 둘 다 확인 · 아니면 관찰 시작 안 함 · 트랙 세션도 갱신 뒤 띄운 것인지 확인 · 기록 「관찰 기기」 줄에 활성 스코프 · 판(이 기기에서 시험 실행 — `ACTIVE user 1.6.1 plugin.json 1.6.1`) |
 
-미확인 FIXED 큐: R1-F1 · R1-F2 (2건)
+| R2-F3 · task-02 S6 · 「창이 닫힌 것을 관측한 시점에 감시 상한을 재설정하지 않는다」 · 「열림→닫힘 전환 뒤 deadline 재설정 · task-01 ⑥에 간격 > 상한 검증 · deadline 대입 횟수 기대값 갱신」 | medium | FIXED `8f4287f` | S6은 잠들기 전(창이 보일 때)만 마감을 밀어, 잠든 사이 창이 닫히면 닫힌 화면을 처음 본 순간 이미 한 간격만큼 상한을 써 버린다(간격 > 상한이면 즉시 `TIMEOUT`) — D14 「창이 닫히면 상한을 새로 센다」와 어긋남. S6에 `wasOpen` — 닫힌 것을 처음 본 간격에 `deadline = Date.now() + maxMs`(창이 보이는 동안 미는 줄은 spec §3b 괄호대로 유지) · task-02 Step 2 기대값 `deadline = …` 3 · `wasOpen` 4 · task-01 ⑥을 간격 400ms > 상한 0.2초 · 마지막 생존 확인 뒤 read ≥ 3으로 · SC-2 계약 줄. 확인: 가조립 `node --check` OK · `watch`만 떼어 가상 시계 모의 — 옛 S6 read 2회(400ms에 TIMEOUT) / 새 S6 read 3회(600ms) |
+
+적대 비재출현(R2) — R1-F1 · R1-F2(참고 신호 · 큐 유지)
+
+미확인 FIXED 큐: R1-F1 · R1-F2 · R2-F3 (3건)
 
 ## 확인 대기 대장
 
