@@ -113,7 +113,7 @@ git log --format=%B 1b06f50..HEAD | grep -ciE 'co-authored|generated with|claude
 | # | title | status | file | deps | outcome |
 |---|-------|--------|------|------|---------|
 | 01 | 열린 창 중 생존 확인 호출 실패 시험(⑤) | [x] | [task-01](2026-12-05-post-1-7-0-followups/task-01-open-window-show-failure-test.md) | — | `546798b` 시험 1건 추가(70 → 71 · 71/71 · 훅 11/11) · D29 확인: watch 열린 창 갈래의 alive 호출을 try/catch로 감싸 실패 시 TIMEOUT을 내게 바꾸자 이 시험이 fail(exit actual 0 · expected 2) → 되돌림 · 스크립트 diff 0 · 검토 통과 |
-| 02 | 지시문 틀 「결정 기록」 절(①) | [ ] | [task-02](2026-12-05-post-1-7-0-followups/task-02-track-prompt-decision-record.md) | — | |
+| 02 | 지시문 틀 「결정 기록」 절(①) | [x] | [task-02](2026-12-05-post-1-7-0-followups/task-02-track-prompt-decision-record.md) | — | `3c85836` 머리 주석 1.7.1 · 「결정 기록」 문단 1행(구현 단계 산출물 문서 · 위임 결정 = 대장 행 정한 즉시) · 「위임 규칙」 절 · dev-cycle diff 0 · 검토 통과 |
 | 03 | delegation.md 원격 기준 값 · 알려진 접촉 한 번(② · ③) | [ ] | [task-03](2026-12-05-post-1-7-0-followups/task-03-delegation-remote-baseline.md) | — | |
 | 04 | orchestrate SKILL.md 두 구절(④ · ⑨) | [ ] | [task-04](2026-12-05-post-1-7-0-followups/task-04-orchestrate-skill-two-phrases.md) | — | |
 | 05 | README 3종 — 이유 문장 · 게이트 꼴 한 문장(④ · ⑦) | [ ] | [task-05](2026-12-05-post-1-7-0-followups/task-05-readme.md) | — | |
