@@ -117,7 +117,7 @@ git log --format=%B 1b06f50..HEAD | grep -ciE 'co-authored|generated with|claude
 | 03 | delegation.md 원격 기준 값 · 알려진 접촉 한 번(② · ③) | [x] | [task-03](2026-12-05-post-1-7-0-followups/task-03-delegation-remote-baseline.md) | — | `4cf0219` D1~D11(기준본에 대입한 적용본 = 커밋 파일 글자 그대로) · 새 절 「원격 기준 값」 · 제목 1.7.1 · §1 설치본 버전 · 보안 판정 줄 diff 0 · 검토 통과(Minor 3 — §7 「조용함」 목록에 적는 때 3 알림 없음 등 · 편집 범위 밖이라 단계 끝 보고로) |
 | 04 | orchestrate SKILL.md 두 구절(④ · ⑨) | [x] | [task-04](2026-12-05-post-1-7-0-followups/task-04-orchestrate-skill-two-phrases.md) | — | `15a35fc` O1 · O2만(바뀐 줄 2) · 17,401B(≤ 17,408) · `claude-memories` 0 · 검토 통과 |
 | 05 | README 3종 — 이유 문장 · 게이트 꼴 한 문장(④ · ⑦) | [x] | [task-05](2026-12-05-post-1-7-0-followups/task-05-readme.md) | — | `b41464c` 세 파일 각 215 · 305행만(K · N · J 블록 적용본 = 커밋 파일) · 안전장치 서술 · 세 시험 명령 무변경 · 세 언어 같은 뜻 · 검토 통과 |
-| 06 | review-loop SKILL.md 19자리 줄이기(⑧) | [ ] | [task-06](2026-12-05-post-1-7-0-followups/task-06-review-loop-trim.md) | — | |
+| 06 | review-loop SKILL.md 19자리 줄이기(⑧) | [x] | [task-06](2026-12-05-post-1-7-0-followups/task-06-review-loop-trim.md) | — | `50a6f61` 19건 전부 적용(A1~A10 · B1~B9 — 적용본 = 커밋 파일) · 되돌린 건 없음 · 실제 LF 크기 89,437B(≤ 89,505 — D27 불필요) · 보호 문자열 · 절 이름 · 코드 블록 · 머리말 무변경 · SDD 검토 건별 뜻 보존 19/19(B6 약한 후보도 보존) |
 | 07 | 1.7.0 plan 낡은 기대값 세 군데(⑥) | [ ] | [task-07](2026-12-05-post-1-7-0-followups/task-07-old-plan-gate-fix.md) | 01 | |
 | 08 | 교차 검증 AC1~AC11 · AC13 | [ ] | [task-08](2026-12-05-post-1-7-0-followups/task-08-cross-check.md) | 01~07 | |
 
