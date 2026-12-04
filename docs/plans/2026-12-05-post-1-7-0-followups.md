@@ -98,7 +98,7 @@ git diff --exit-code 1b06f50 -- dev-workflow/skills/orchestrate/scripts/orchestr
 git log --format=%B 1b06f50..HEAD | grep -ciE 'co-authored|generated with|claude-session|claude code'   # 0
 ```
 
-폴더 인자로 돌리지 않는다(Node 21 이상은 모듈 경로로 해석). Windows에서는 `tests/orchestrate`를 돌리지 않는다(가짜 `orca`가 실행되지 않아 실제 CLI가 불린다 — 1.7.0 D40). 각 괄호 블록의 종료 상태가 0이 아니면 게이트 실패다 — 출력 파일에서 `✖` 줄과 「failing tests:」 블록을 읽어 보고에 싣는다(⑦ — 다시 실패하면 새 후보 · M1).
+판정은 줄마다 한다 — 각 괄호 블록은 그 종료 상태로, 나머지 줄은 출력을 주석의 기대값과 견줘서 본다. 이 블록 전체를 한 스크립트로 돌린 종료 상태로 판정하지 않는다(`grep -c`는 0건이면 `0`을 찍고 상태 1로 끝난다 — 기대값 0인 줄이 그렇다). 폴더 인자로 돌리지 않는다(Node 21 이상은 모듈 경로로 해석). Windows에서는 `tests/orchestrate`를 돌리지 않는다(가짜 `orca`가 실행되지 않아 실제 CLI가 불린다 — 1.7.0 D40). 각 괄호 블록의 종료 상태가 0이 아니면 게이트 실패다 — 출력 파일에서 `✖` 줄과 「failing tests:」 블록을 읽어 보고에 싣는다(⑦ — 다시 실패하면 새 후보 · M1).
 
 ### SC-6. 커밋 규칙
 
@@ -125,9 +125,9 @@ git log --format=%B 1b06f50..HEAD | grep -ciE 'co-authored|generated with|claude
 
 **SDD 실행 범위 = 위 표(task-01~08) 전부.** 위 표가 전건 `[x]`이면 7 impl 완료다(dev-cycle 7단계 판별 — 아래 「SDD 밖 task」 표는 판별 대상이 아니다). 7 · 8단계는 POSIX 기기에서 한다.
 
-**review-loop(impl) 입도**: 통합 1회(task-01~08). base = task-01 구현 커밋의 부모 — `git log --reverse --format=%H --grep='(1.7.1 task-01' f21a8df..HEAD | head -1`의 `^`(task-01이 붙은 커밋 가운데 **가장 오래된 것** = 시험을 더한 커밋 · 완료 기록 커밋과 검토 수정 커밋은 그 뒤라 고르지 않는다). 검토를 띄우기 전에 `git diff <base>..HEAD -- tests/orchestrate/orchestrate.test.mjs | grep -c "^+test('1.7.1 ⑤"`가 1인지 확인한다(0이면 base가 잘못 잡힌 것 — 띄우지 않는다). §1 impl 게이트 = SC-5. 보안 판정 = **no (호출자 지정)** — 사용자 2026-12-04(이 일의 모든 review-loop 단계). **구현 검토 필수 확인(AC8)**: task-06이 줄인 19건마다 「규칙의 뜻이 바뀌지 않았다」를 확인한다 — 건별 전 · 후 문구와 「같은 말이 남는 자리」는 task-06 「줄이는 건 표」에 있다(검토가 「뜻이 바뀐다」고 본 건은 되돌리기만 한다 — D28).
+**review-loop(impl) 입도**: 통합 1회(task-01~08). base = task-01 구현 커밋의 부모 — `git log --reverse --format=%H --grep='(1.7.1 task-01' f21a8df..HEAD | head -1`의 `^`(task-01이 붙은 커밋 가운데 **가장 오래된 것** = 시험을 더한 커밋 · 완료 기록 커밋과 검토 수정 커밋은 그 뒤라 고르지 않는다). 검토를 띄우기 전에 `git diff <base>..HEAD -- tests/orchestrate/orchestrate.test.mjs | grep -c "^+test('1.7.1 ⑤"`가 1인지 확인한다(0이면 base가 잘못 잡힌 것 — 띄우지 않는다). §1 impl 게이트 = SC-5. 보안 판정 = **no (호출자 지정)** — 사용자 2026-12-04(이 일의 모든 review-loop 단계). **구현 검토 필수 확인(AC8)**: task-06이 줄인 19건마다 「규칙의 뜻이 바뀌지 않았다」를 확인한다 — 건별 전 · 후 문구와 「같은 말이 남는 자리」는 task-06 「줄이는 건 표」에 있다(검토가 「뜻이 바뀐다」고 본 건은 되돌리기만 한다 — D28). 되돌리는 수정 커밋에서 task-06 outcome(되돌린 건 · 실제 LF 크기 · D27로 통과하면 그 까닭)도 함께 고치고, SC-5와 task-08 Step 8을 다시 돌린다 — 릴리스 게이트와 SC-5가 D27 근거로 읽는 것이 그 outcome이다.
 
-**impl ledger 종결 행 계약(task-09 게이트 ①이 소비)**: review-loop(impl)는 성공 종료 시 impl ledger 절 안에 `**종결(YYYY-MM-DD)**: `로 시작하는 한 줄을 쓰고 `미확인 FIXED 큐 0` · `미판정 blocking 0` · `최종 verdict pass`(확인 라운드 없는 빠른 종료면 `빠른 종료`) 세 문구를 담고, 그 판정을 낸 라운드(확인 라운드 · 빠른 종료면 마지막 적대 라운드)가 본 HEAD를 `검토 HEAD `<SHA>`` 꼴로 함께 적는다. 종결 뒤 impl 절에 더하는 확인 기록(번복 수정분의 소멸 확인 · 이월 확인 등)도 그 라운드가 본 HEAD를 같은 꼴로 적는다. task-09는 이 행을 **impl 절 안에서만** 센다(⑥의 교훈 — plan 절의 종결 행과 섞이지 않게) · 그 절의 **마지막** `검토 HEAD` 뒤에 바뀐 파일이 기록 문서(이 엔트리포인트 · spec)뿐인지 본다(검토 뒤의 구현 변경이 검토 없이 릴리스에 들어가지 않게).
+**impl ledger 종결 행 계약(task-09 게이트 ①이 소비)**: review-loop(impl)는 성공 종료 시 impl ledger 절 안에 `**종결(YYYY-MM-DD)**: `로 시작하는 한 줄을 쓰고 `미확인 FIXED 큐 0` · `미판정 blocking 0` · `최종 verdict pass`(확인 라운드 없는 빠른 종료면 `빠른 종료`) 세 문구를 담고, 그 판정을 낸 라운드(확인 라운드 · 빠른 종료면 마지막 적대 라운드)가 본 HEAD를 `검토 HEAD `<SHA>`` 꼴로 함께 적는다. 종결 뒤 impl 절에 더하는 확인 기록(번복 수정분의 소멸 확인 · 이월 확인 등)도 그 라운드가 본 HEAD를 같은 꼴로 적는다. task-09는 이 행을 **impl 절 안에서만** 센다(⑥의 교훈 — plan 절의 종결 행과 섞이지 않게) · 그 절의 **마지막** `검토 HEAD` 뒤에 바뀐 파일이 기록 문서(이 엔트리포인트 · spec)뿐인지 본다(검토 뒤의 구현 변경이 검토 없이 릴리스에 들어가지 않게). 종결 뒤의 확인 기록이 새 `검토 HEAD`를 적는 것은 **직전 `검토 HEAD` 뒤의 기록 문서 밖 변경 전부**(커밋 목록)를 그 라운드가 확인 대상에 넣었을 때뿐이다 — 그 커밋들을 기록에 함께 적고, 일부만 봤으면 새 `검토 HEAD`를 적지 않는다(그러면 릴리스 게이트가 멈춘다).
 
 ## SDD 밖 task (마지막 확인 뒤 — dev-cycle 7단계 판별 · SDD convergence 대상 아님)
 
