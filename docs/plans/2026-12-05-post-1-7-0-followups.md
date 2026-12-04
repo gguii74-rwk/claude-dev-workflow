@@ -243,6 +243,27 @@ spec §2 범위 표의 모든 행 = SC-1의 task로 덮인다. §6 릴리스 절
 - 미확인 FIXED 큐(1 — C2 뒤): R4-F4(`3d21d8d`). C1에서 17건(M2 포함) · C2에서 6건 소멸 확인. 미판정 blocking: C2-N1(ESCALATE — 사용자 판단 대기). → 재개(사용자 판정): C2-N1 FIXED `5874976` · 두 건 8단계로 이월 · 종결(폴백①).
 - 루프 직접 판정: R5-F3 OUT_OF_SCOPE(우선 감사 대상).
 
+## 적대검증 ledger (impl)
+
+보안 크리티컬: no (호출자 지정) — 접촉면 권한(권한 우회 플래그의 이유 문구 · 승인 없는 push를 잡는 원격 확인 규칙) 감지
+
+- 루프: `/review-loop --phase impl --security no --auto-rounds 3 --base 0d34ea0`(위임 · 끝까지 — 끝 확인은 메인) · base = `0d34ea0`(task-01 구현 커밋 `546798b`의 부모 — 「review-loop(impl) 입도」의 grep으로 다시 해소 · `1.7.1 ⑤` 시험 grep = 1) · 예산 적대 5 · 확인 2 · 입도 = impl 통합 1회(task-01~08).
+- 사전 게이트(SC-5 · `eacb077`): `node --check` 통과 · orchestrate 71/71 · 훅 11/11 · 17,401B · 89,437B · `$숫자` 0 · 0 · 무변경 OK · AI 서명 0 · `plugin.json` 1.7.0.
+- 승계: 대장 대기 26건(spec 7 · plan 19 — 끝 확인은 메인 몫) · **미확인 FIXED 큐에 M3 두 건 승계**(폴백① 이월 — plan R4-F4 `3d21d8d` · C2-N1 `5874976` — 원 지적 = 위 `## 적대검증 ledger (plan)`의 두 행과 C1 · C2 기록) — 그래서 이 루프는 빠른 종료를 할 수 없다.
+- score 산식 = 미판정 blocking 가중합(critical 4 · high 3 · medium 1) · 미확인 FIXED 큐 제외 · §2c 분류 직후 · 수정 전 스냅샷.
+
+| 라운드 | 검토 HEAD | critical | high | medium | 신규 / 잔존 | score | 미확인 FIXED 큐 | verdict |
+|---|---|---|---|---|---|---|---|---|
+| R1 | `eacb077` | 0 | 0 | 1 | 1 / 0 | 1 | 2 → 3 | needs-attention |
+
+| # | fingerprint (file · title · recommendation 요지) | sev | disposition | 근거 |
+|---|---|---|---|---|
+| M3-a | plan task-08 Step 8 · (plan R4-F4 승계) 같은 덩어리에 섞인 추가 줄을 놓침 · 기준본에 task-06 편집 블록(되돌린 건 빼고)을 대입한 적용본과 글자 그대로 대조 | medium | FIXED `3d21d8d`(plan 단계) — 이 루프의 미확인 FIXED 큐 | 폴백① 이월(spec M3). 루프 세션이 `eacb077`에서 그 대조를 실행 = 「일치」(참고 — 소멸 확인은 확인 라운드) |
+| M3-b | plan task-09 Step 0 · 1 · (plan C2-N1 승계) 릴리스 커밋 직후 재개가 게이트 ①의 검토 HEAD 대조에 막힘 · 대조 범위를 「검토 HEAD → 릴리스 부모」와 「릴리스 → 지금」으로 나누고 검증된 버전 커밋 한 건만 허용 | medium | FIXED `5874976`(plan 단계 · 사용자 판정) — 이 루프의 미확인 FIXED 큐 | 폴백① 이월(spec M3) |
+| R1-F1 | delegation.md 「원격 기준 값」 · 「단계마다 멈춤」의 단계 끝 블록(SKILL.md ④ — 새 블록)이 원격 기준 값 내력을 잃어 「끝까지」 전환(적는 때 3) · 새 메인이 견줄 맨 끝 값을 못 찾음 · 새 블록에 내력 승계 | medium | FIXED `559a081` | 「원격 기준 값」 절 첫 문단에 「단계 끝에 같은 트랙의 블록을 새로 쓰면 앞 블록의 내력을 새 블록에 그대로 옮겨 적는다 — 맨 끝 값이 늘 맨 위 블록에」 1문장(빈 곳 채우기 — D21 내력 · D17 그대로). task-08 Step 3 문구 검사 그대로 통과 · SC-5 통과 |
+
+- R1 리뷰어: 「AC8의 19개 축약에서 규칙 의미 변경은 발견하지 못했다」(필수 확인 ② — 확인 라운드 감사와 함께 결과를 적는다).
+
 ## 확인 대기 대장
 
 | # | 일시 | phase·지점 | 질문 요지(쉬운 말 1줄) | 채택 선택지 | 출처 | 상태 |
