@@ -115,12 +115,12 @@ Edit 도구로 「찾을 문구」를 원문 그대로 찾아 「바꿀 문구�
 
 **찾을 문구(O9)**
 ````text
-- **SETTLED** → 화면을 읽어 판독(표지 없는 종료 보고면 ④, fail-closed 보고면
+- **SETTLED** → 화면을 읽어 판독(표지 없는 종료 보고면 ④, fail-closed 보고면 사실 오류는 프롬프트 정정·재기동 · 판단은 사용자, 그 외 재감시).
 ````
 
 **바꿀 문구(O9)**
 ````text
-- **SETTLED** → 화면을 읽어 판독(표지 없는 종료 보고면 ④, fail-closed·`[위임 멈춤]` 보고면
+- **SETTLED** → 화면을 읽어 판독(표지 없는 종료 보고면 ④, fail-closed·`[위임 멈춤]` 보고면 사실 오류는 프롬프트 정정·재기동 · 판단은 사용자, 그 외 재감시). 단 끝까지 가는 위임의 `[위임 멈춤]` · 표지 없는 종료는 `references/delegation.md` §4대로 사용자에게 보고하고 지시를 기다린다 — 정정·재기동·이어 가기보다 먼저다.
 ````
 
 **찾을 문구(O10)**
@@ -209,9 +209,10 @@ grep -cF '「마지막 확인은 메인이 한다」로 띄운 세션: 행 수�
 grep -cF '대장 행이 남아 있어도 닫는다' "$F"                                       # 1
 grep -cF '답을 트랙에 전달한다' "$F"                                               # 0
 grep -cF '프로젝트 규약이 단계 끝 기록 갱신을 정했으면' "$F"                        # 1
-grep -cF 'references/delegation.md' "$F"                                          # 3
+grep -cF 'references/delegation.md' "$F"                                          # 4 (① 2 · ② SETTLED · ④ 단계 경계 · ⑤-3)
 grep -cF '압축 뒤에도 다시 읽는다' "$F"                                            # 1
 grep -cF '(프로젝트 규약이 `--max`를 정했으면 그것도)' "$F"                         # 1 (① 4 — D67)
+grep -cF '끝까지 가는 위임의 `[위임 멈춤]` · 표지 없는 종료는 `references/delegation.md` §4대로' "$F"   # 1 (② SETTLED — 끝까지 위임의 멈춤은 참조 문서 §4가 먼저)
 grep -cF '「단계마다 멈춤」' "$F"                                                  # 2
 grep -nE '수동' "$F"                                                              # ② ERR 줄의 「수동 감시」 1줄만 (SC-5 제외)
 diff <(git show ec84ac0:"$F" | sed -n '/^## 시작 자가 점검/,/^## 역할 규칙/p') <(sed -n '/^## 시작 자가 점검/,/^## 역할 규칙/p' "$F") && echo "자가 점검 무변경"
@@ -232,7 +233,7 @@ git cat-file -s HEAD:dev-workflow/skills/orchestrate/SKILL.md   # 17408 이하
 ## Acceptance Criteria
 
 - Step 3의 검사가 모두 기대값이다(AC1 · AC4 문서 쪽 · AC5 · AC7 본문 쪽 · AC14).
-- `git cat-file -s HEAD:dev-workflow/skills/orchestrate/SKILL.md` ≤ 17,408 (O1~O13을 HEAD에 적용해 잰 값 16,935B — 6단계 R1-F1 반영 · 엔트리포인트 SC-4 표).
+- `git cat-file -s HEAD:dev-workflow/skills/orchestrate/SKILL.md` ≤ 17,408 (O1~O13을 HEAD에 적용해 잰 값 17,154B — 6단계 R1-F1 · R3-F4 반영 · 엔트리포인트 SC-4 표).
 - 「시작 자가 점검」 절이 `ec84ac0`과 같다.
 - `git diff HEAD~1 --stat`이 이 파일 하나다 · 커밋 메시지에 AI 서명·트레일러가 없다.
 

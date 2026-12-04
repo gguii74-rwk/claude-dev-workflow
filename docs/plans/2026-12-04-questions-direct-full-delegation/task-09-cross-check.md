@@ -48,6 +48,7 @@ for s in '**메인은 고르지 않는다**' '중계하지도 대신 입력하�
 done
 grep -cF '답을 트랙에 전달한다' "$F"                                                   # 0
 grep -cF '(프로젝트 규약이 `--max`를 정했으면 그것도)' "$F"                              # 1 (D67 — 프로젝트 규약의 적대 상한을 나른다)
+grep -cF '끝까지 가는 위임의 `[위임 멈춤]` · 표지 없는 종료는 `references/delegation.md` §4대로' "$F"   # 1 (② SETTLED ↔ 참조 문서 §4 4 · 6항 — 멈춤이 이어 가기·재기동보다 먼저)
 diff <(git show ec84ac0:"$F" | sed -n '/^## 시작 자가 점검/,/^## 역할 규칙/p') <(sed -n '/^## 시작 자가 점검/,/^## 역할 규칙/p' "$F") && echo "자가 점검 무변경"
 node dev-workflow/skills/orchestrate/scripts/orchestrate.mjs key term_k enter; echo "exit=$?"   # ERR usage: … <watch|alive> … · exit=2
 grep -cE "KEYS|KEY_GAP_MS|function key|opts\.keys" dev-workflow/skills/orchestrate/scripts/orchestrate.mjs   # 0

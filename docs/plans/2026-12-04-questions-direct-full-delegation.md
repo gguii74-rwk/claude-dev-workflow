@@ -75,7 +75,7 @@
 | 파일 | 상한 | 가조립 |
 |---|---|---|
 | review-loop SKILL.md | 90,005B (1.5.0 D23) | 89,900B (여유 105B) |
-| orchestrate SKILL.md | 17,408B (1.2.1 D9) | 16,935B (6단계 R1-F1 반영) |
+| orchestrate SKILL.md | 17,408B (1.2.1 D9) | 17,154B (6단계 R1-F1 · R3-F4 반영 — 여유 254B) |
 | templates/track-prompt.md · references/delegation.md · dev-cycle SKILL.md | 없음 | 8,508B (6단계 R1-F1 반영) · 9,588B · 17,003B |
 
 넘치면 그 task의 새 문구를 줄인다 — 상한은 바꾸지 않는다(D58).
