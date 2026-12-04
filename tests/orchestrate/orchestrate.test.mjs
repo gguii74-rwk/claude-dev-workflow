@@ -587,3 +587,13 @@ test('1.7.0 AC4 key 서브커맨드가 없다 — usage ERR exit 2 · 오르카 
   assert.match(r.first, /^ERR usage: orchestrate\.mjs <watch\|alive> /);
   assert.equal(r.calls.length, 0);
 });
+
+// ── 1.7.1 열린 창 중 생존 확인 호출 실패 1건(spec 2026-12-04 §3e · AC5) — 동작은 1.7.0 §3b가 정했다(시험이 고정한다 · 스크립트 무변경)
+test('1.7.1 ⑤ 창이 열린 동안 생존 확인 호출(terminal show)이 실패하면 ERR(그 코드) · exit 2 · show 1회', () => {
+  // 시험 전용 코드 — 가짜 orca는 시나리오에 없는 호출에도 실패(no_scenario)를 돌려주므로 코드와 호출 수를 함께 단언해 준비가 빠진 시험을 잡는다
+  const SHOW_FAIL = { code: 1, stdout: { ok: false, error: { code: 'orca_test_show_failure', message: 'orca_test_show_failure' } } };
+  const r = run('watch', ['term_t', '5'], { read: [read(A), read(Q)], wait: [BUSY], show: [SHOW_FAIL] });
+  assert.equal(r.code, 2);
+  assert.match(r.first, /^ERR terminal show 실패: orca_test_show_failure$/);
+  assert.equal(showCalls(r), 1);
+});
