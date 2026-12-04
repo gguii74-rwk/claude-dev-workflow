@@ -187,7 +187,9 @@ async function watch(handle, maxSeconds, consumed, env) {
   if (first.stale) throw new Fail(`핸들이 stale이다(${STALE_CODE}) — alive로 확인하라`);
   idle(env, handle); // 자가 점검 — idle 플래그 존재 확인
   let lines = first.lines;
-  const startHash = hash(bodyLines(lines));
+  // 첫 화면이 열린 창이면 기준이 없다 — 창이 닫힌 첫 화면이 기준이 된다(그 화면의 표지가 --consumed와 같으면 변화로 세지 않는다 · impl R2-F2)
+  const isOpen = (ls) => inputElements(ls).dialogKind !== null;
+  let startHash = isOpen(lines) ? null : hash(bodyLines(lines));
   let last = startHash;
   let changed = false;
   let v = classify(lines, consumed, changed); // 감시 시작 전 도착한 미처리 표지는 즉시(열린 창은 즉시 반환하지 않는다)
@@ -214,7 +216,12 @@ async function watch(handle, maxSeconds, consumed, env) {
     lines = r.lines;
     const cur = hash(bodyLines(lines));
     // 열린 창 화면은 본문 전체라 해시가 늘 다르다 — 창이 없는 화면의 변화만 센다(그러지 않으면 창이 열렸다 닫히기만 해도 소비한 표지가 다시 나온다 · impl R1-F2)
-    if (cur !== startHash && inputElements(lines).dialogKind === null) changed = true;
+    if (!isOpen(lines)) {
+      if (startHash === null) {
+        startHash = cur;
+        if (consumed === null || lastMarker(bodyLines(lines)) !== normalizeMarker(consumed)) changed = true;
+      } else if (cur !== startHash) changed = true;
+    }
     v = classify(lines, consumed, changed);
     if (v) return emit(v.verdict, lines, v.marker);
     // 「변화 없음 + idle」은 SETTLED가 아니다(f1) — 바뀐 뒤 안정 + idle만 · 열린 창이 있으면 SETTLED도 아니다(창이 열리면 화면 전체가 본문이라 안정으로 읽힌다)

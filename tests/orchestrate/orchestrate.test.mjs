@@ -549,6 +549,16 @@ test('1.7.0 impl R1-F2 창이 열렸다 닫혀 같은 본문으로 돌아오면 
   assert.ok(showCalls(h) >= 1, '창이 열린 것으로 읽혀야 한다');
 });
 
+test('1.7.0 impl R2-F2 감시를 열린 창에서 시작해도 창이 닫혀 --consumed 표지 본문이 돌아오면 소비된 것(DONE/HANDOFF 아님)', () => {
+  // 첫 화면이 열린 창이면 그 해시는 본문 변화의 기준이 아니다 — 메인이 같은 열린 창에서 재감시하는 경로
+  const d = run('watch', ['term_t', '0.3', '--consumed', DONE_LINE], { read: [read(Q), read(Q), read(D)], wait: [IDLE], show: [SHOW_OK] });
+  assert.equal(d.first, 'TIMEOUT');
+  assert.ok(showCalls(d) >= 1, '창이 열린 것으로 읽혀야 한다');
+  const h = run('watch', ['term_t', '0.3', '--consumed', '[TRACK-HANDOFF .remember/loop-x-spec.md]'], { read: [read(P), read(H)], wait: [IDLE], show: [SHOW_OK] });
+  assert.equal(h.first, 'TIMEOUT');
+  assert.ok(showCalls(h) >= 1, '창이 열린 것으로 읽혀야 한다');
+});
+
 test('1.7.0 ⑨ 본문에 질문 창 문구를 인용했을 뿐 입력 상자가 있는 화면은 열린 창이 아니다(생존 확인 0회)', () => {
   const lines = box(['⏺ 질문 창 꼬리말은 「Enter to select · ↑/↓ to navigate」다', '  다음 단계로 넘어간다']);
   const r = run('watch', ['term_t', '0.3'], { read: [read(lines)], wait: [IDLE], show: [SHOW_OK] });
