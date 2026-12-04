@@ -1,0 +1,173 @@
+# 질문 직접 전달 · 열린 창 감시 · 위임은 끝까지 (1.7.0) — 구현 계획 엔트리포인트
+
+- **spec**: `docs/specs/2026-12-03-questions-direct-full-delegation.md` (§2 범위 표 · §3a~§3f 설계 · §5 AC1~AC15 · §6 검증·릴리스 · `## 재논의 금지(기결정)`). **spec ledger = spec 말미 `## 적대검증 ledger (spec)`** — 단일 원본, 여기에 복제하지 않는다(종결 2026-12-03: FIXED 4 · 확인 라운드 C1 verdict pass · spec 대장 2행 사용자 「전부 확인」 2026-12-04).
+- **Goal**: 트랙의 질문은 작업 세션이 그 터미널에서 직접 묻고(메인은 중계·대신 입력 안 함), 감시는 열린 창에 메인을 깨우지 않으며, 위임은 「스스로 정하고 끝에 확인받는다」로 바뀌어 메인이 단계를 묻지 않고 이어 가게 한 뒤 1.7.0으로 릴리스한다.
+- **Architecture**: 코드는 `orchestrate.mjs`의 `watch`(열린 창 = 판정 없음 · 상한 연장 · 간격마다 `alive()`로 생존 확인)와 `key` 삭제뿐이고 시험이 먼저 고정한다(task-01 → 02). 나머지는 문서다 — 작업 세션 규칙의 정본은 review-loop §위임 모드(task-03), review-loop이 뜨지 않는 단계에는 지시문 틀의 고정 절이 요약을 나르고(task-04 — 핵심 문구 일치 AC15), 메인의 위임 운영 절차는 새 참조 문서(task-05)로 빼고 orchestrate SKILL.md 본문은 포인터와 요지만 둔다(task-06 · 분량 상한). dev-cycle(task-07)과 README 3종(task-08)이 같은 말을 한다.
+- **Tech stack**: Node ESM(`node --test` 내장 러너 · 가짜 `orca` 셔뱅 스크립트 — **POSIX 전용**, spec D40) · Markdown 스킬 문서 · 분량은 LF 기준 `git cat-file -s`(D46).
+- **경로 = 정식 · 생략 없음**(D24). 3.5 ui-mockup 해당 없음(화면 없음). 다음 = **6 review-loop(plan)**(새 세션) → 7 impl(SDD, **task-01~09** — POSIX 기기) → 8 review-loop(impl)(POSIX 기기) → 9 릴리스 1.7.0(**task-10 — SDD 밖**) → push·머지·설치 갱신(사용자 확인) → **task-11 AC13 실측(트랙 완료 조건 — D73)**.
+- 이 계획의 ledger 절(`## 적대검증 ledger (plan)` · `(impl)`)은 6 · 8단계가 `## 확인 대기 대장` **앞**에 더한다. 대장은 늘 마지막 절이다.
+
+> **For agentic workers — execution contract (MUST):** REQUIRED SUB-SKILL: `superpowers:subagent-driven-development`. This plan is split into per-task files (`<feature>/task-NN-<slug>.md`). Task bodies (Files, TDD steps, AC) are **NOT** in this entrypoint. To execute, MUST: ① read this entrypoint's §Shared Contracts → ② load exactly one target task file → ③ run its steps in order → ④ **record completion**: when the task is **confirmed complete** (reviews approved — SDD's "mark todo complete" sync point; the implementer's DONE report is NOT completion), the dispatcher (the executor itself when running without subagents) immediately — before dispatching the next task — sets that task's row in this entrypoint's task table to `[x]`, writes its one-line outcome, and **commits this entrypoint file on the spot**. **Convergence check (MUST, at all three points — before starting any task, when initializing a resumed/recovered session, and before entering the final whole-branch review):** reconcile this task table against the SDD progress ledger and git log. The authority for "complete" is an **explicit completion record in the SDD progress ledger**; git log only corroborates that a recorded commit exists and was not reverted — an implementation commit by itself is NOT completion (implementer commits exist before review approval). A task whose ledger completion record is missing or ambiguous is **incomplete (fail-closed)** — including a row already marked `[x]`: revert it to `[ ]`. **That rule presumes a live ledger.** A ledger that is absent — or present but holding no completion record for any task while this table already has `[x]` rows — is fresh or lost, not authoritative. (Judge by content, not by the file: SDD's setup recreates an identity-only `progress.md` before reading the plan, so a workspace lost to `git clean -fdx` looks "present"; same after the post-final-review cleanup `rm -rf <workspace>`.) In that state authority falls back to **this committed task table**, which ④ writes only at confirmed completion, with git log corroborating each `[x]` row's commit. Never mass-revert the table over a fresh or lost ledger: revert only a row git log contradicts (no such commit, or reverted), and if the table itself is unreadable, ask your human partner instead of re-dispatching. Rebuild the ledger's completion lines from the surviving table before continuing, so later checks have a live ledger again — but that rebuild restores completion state **only**: a lost ledger may also have held deferred-minor and parked findings with their rulings, which this table never carried, so flag that gap and get your human partner's confirmation before the final whole-branch review instead of presenting the rebuilt ledger as whole. A row filled in but not yet committed is also unconverged: commit it before proceeding. **SDD adapter (`scripts/task-brief` contact point):** a split plan has no "Task N" section, so skip that extraction — **the task file itself is the brief**: pass its full text in the dispatch. Keep the SDD workspace and progress ledger keyed to **this entrypoint** (`scripts/sdd-workspace <entrypoint path>`) — one workspace per plan, never per task file. **No-AI-trace (conditional):** when the repo has a no-AI-trace rule (e.g. its `CLAUDE.md` forbids AI signatures in commits), every dispatch prompt MUST state that commit messages and documents carry no AI tool trace (no `Co-Authored-By` / `Generated with` trailers). Do not start implementing from the entrypoint alone (it has no steps). Do not load all task files at once.
+> 확인 시점 각주(블록 밖 — 계약 블록에는 버전을 적지 않는다): `scripts/task-brief`·`scripts/sdd-workspace`는 superpowers 6.3.0 SDD SKILL.md:137·:252에서 실재 확인(2026-09-21). superpowers가 bump돼도 블록은 낡지 않는다.
+
+이 repo의 no-AI-trace 규칙 = 글로벌 사용자 규칙("git commit 메시지에 AI 서명을 절대 포함하지 않는다") — 디스패치 프롬프트마다 명시한다(SC-7).
+
+## 재논의 금지(기결정) — spec에서 승계
+
+> **이번 트랙의 유효 결정 = spec 표의 D1 · D2 · D4 · D5 · D9 · D12 · D14 · D20 · D21 · D23 · D24 · D28 · D31 · D35 · D37 · D39 · D40 · D46~D73.** 적대검증(plan · impl)에서 재론하지 않는다. 상세·근거 = spec 표와 spec ledger(복제 금지). spec 「재굳히기 이력」이 없앤 것(옛 「완전 위임」 · 값 `full` · 「강등」 · 「복귀 없음」)은 다시 들고 오지 않는다. spec 4단계에서 닫힌 판정(R1-F1 · R1-F2 · R2-F3 · R2-F4)과 spec 대장 2행(사용자 「전부 확인」)도 기결정이다.
+
+| D | 결정(1줄) |
+|---|---|
+| D1 · D12 | 질문은 작업 세션이 직접 묻는다 · 메인이 트랙에 보내는 것은 포인터 · 「상태를 보고하라」 · `/exit`뿐 — `alive` 0이고 프롬프트 박스일 때만 |
+| D2 · D4 · D31 | 사람 단계(브레인스토밍 · spec)는 늘 직접 · 직접 = 1.6.1의 「수동」과 같은 동작(스킬이 묻도록 정한 질문은 전부 사용자가 답한다) |
+| D5 | 단계마다 새 세션 · 단계 안은 자동 압축 — 그대로 |
+| D9 · D14 · D47 | 감시 판정 = `DONE · HANDOFF · SETTLED · TIMEOUT · ERR` · 열린 창 동안 판정도 `SETTLED`도 없이 상한을 넘겨 기다리며 생존 확인 · 판정 줄 없이 끝나면 `TIMEOUT`처럼 |
+| D20 · D37 | 결정 기록 한 줄 = 지시문 틀 고정 절 · dev-cycle 「단계 경계」 · orchestrate 역할 규칙(메인) |
+| D21 | 프로젝트 규약의 단계 끝 기록 갱신 자리 = orchestrate ④ 한 구절 |
+| D23 · D28 | 1.7.0 · `key` 서브커맨드와 전용 코드 · 시험 13건 · README 설명 삭제 · 1.6.1 AC13 ③은 「해당 없음」 |
+| D24 | 경로 = 정식 |
+| D35 | 모드 이름 「수동」→「직접」 · 병기는 README 3종 「세션 모드」 첫 정의에만 |
+| D39 | 질문 쓰는 법 — 스킬이 묶음을 정한 자리만 묶음, 그 밖은 하나씩 |
+| D40 · D46 | orchestrate 시험 게이트 = POSIX 전용 · 분량 = LF 기준 |
+| D48 · D49 | 방식 = 직접 · 위임 둘 · 위임의 기본 = 끝까지 · 「단계마다 멈춤」 지정 시만 단계마다 확인 |
+| D50 · D51 · D52 | 꼭 묻는 결정 네 가지(되돌릴 수 없는 일 · 인증·인가·비밀값의 경계 · 저장된 데이터의 손상·유실 — 동작을 바꾸거나 새로 만들 때 · 사용자 기결정의 뜻 변경) · 그 건만 `[위임 중 질문]` · 답을 적고 하던 대로 |
+| D53 · D65 | 보안 판정 `yes` 또는 알려진 접촉 → 「단계마다 멈춤」 기본 · 끝까지 가는 위임은 첫 단계 1회 확인값을 모든 단계에 넘긴다 |
+| D54 | 값 `DEV_WORKFLOW_MODE=delegated`(정확 일치) 그대로 · 새 값 없음 |
+| D55 · D56 · D66 | 끝 확인 한 규칙(「마지막 확인은 메인이 한다」면 `확인 대기`로 둔 채 끝냄, 아니면 종료 표지 전에 직접) · 마지막 확인은 메인이 구현 검토 뒤 1회 · 답은 다음 세션 지시문으로 |
+| D57 · D62 · D63 · D64 | 위임 세부 여섯 줄 · 막히면 `[위임 멈춤]` · 바깥 일은 묻지도 하지도 않고 「승인 대기(바깥 일)」 · 감사 이의는 위임에서 묻지 않고 표시 |
+| D58 · D59 · D60 · D61 | 작업 세션 규칙 = review-loop 본문 전부(참조 문서 없음) · 메인 절차 = `orchestrate/references/delegation.md` · 틀은 요약 + 문구 일치(AC15) · 스킬 밖 질문도 스스로 · 표시 이름 4종 |
+| D67~D71 | review-loop 인자 기본값 · 원격 확인 · 「마지막 확인은 메인이 한다」 트랙은 대장 행이 남아도 닫음 · 멈추고 보고 3가지 추가 · 새 메인은 1회 확인 |
+| D72 · D73 | 1.7.0 미만 설치본이면 갱신 제안 · AC13 ①②가 트랙 완료 조건 |
+
+## Shared Contracts
+
+### SC-1. 대상 파일 · 담당 task
+
+| 파일 | task | 비고 |
+|---|---|---|
+| `tests/orchestrate/orchestrate.test.mjs` | 01 | 69건 → 67건(−13 · +11) |
+| `dev-workflow/skills/orchestrate/scripts/orchestrate.mjs` | 02 | `watch` · `key` 삭제 · `alive` 출력 무변경 |
+| `dev-workflow/skills/review-loop/SKILL.md` | 03 | §위임 모드 다시 쓰기 |
+| `dev-workflow/skills/orchestrate/templates/track-prompt.md` | 04 | 틀 전체 교체 |
+| `dev-workflow/skills/orchestrate/references/delegation.md` | 05 | 신규 |
+| `dev-workflow/skills/orchestrate/SKILL.md` | 06 | |
+| `dev-workflow/skills/dev-cycle/SKILL.md` | 07 | |
+| `README.ko.md` · `README.md` · `README.ja.md` | 08 | |
+| (검증만) 위 전부 | 09 | |
+| `dev-workflow/.claude-plugin/plugin.json` | 10 (SDD 밖) | 1.6.1 → 1.7.0 |
+| spec (AC13 실측 기록 절) | 11 (SDD 밖) | |
+
+문서 편집 task(03~08)는 「**찾을 문구(ID)**」/「**바꿀 문구(ID)**」 블록 쌍으로 적는다 — 찾을 문구는 그 시점 파일에 정확히 1회, 찾을 문구가 없는 블록은 새 파일 전체다. 편집 순서 = ID 순서.
+
+### SC-2. 감시 · 생존 CLI 계약 (`node <Base directory>/scripts/orchestrate.mjs …`)
+
+- `watch <핸들> [최대초=580] [--consumed <표지 줄>] [--environment <이름>]` → 첫 줄 = `DONE` · `HANDOFF` · `SETTLED` · `TIMEOUT`(exit 0) 또는 `ERR …`(exit 2). `DONE`/`HANDOFF`의 둘째 줄 = 표지, 그 뒤 화면 끝 70줄. `QUESTION` · `PERMISSION`은 없다.
+- **열린 창**(`inputElements(lines).dialogKind !== null`)인 간격마다: 판정 없음 · 마감 = 지금 + 상한 · `alive()`와 같은 판정 — 0 계속 / 1 · 2 → `TIMEOUT` / 3 → `ERR`(stale) / 오르카 호출 실패 → `ERR`. 간격 = `INTERVAL_MS`(평소와 같음). 열린 창이 있는 동안 `SETTLED` 없음. 창이 없는 화면에서는 `terminal show`를 부르지 않는다(시험이 이 호출 수로 「열린 창으로 읽혔다」를 관측한다).
+- `alive <핸들> [--environment <이름>]` → exit 0 `ALIVE claude 입력 상태(프롬프트 박스|질문 창|권한 창)` · 1 `EXITED …` · 2 `UNREADABLE …`/`ERR` · 3 `STALE …` — 고아 꼬리표 포함 **무변경**. 내부 반환 = `[code, line]`.
+- `key` 없음 → `ERR usage: orchestrate.mjs <watch|alive> <핸들> …` · exit 2 · 오르카 호출 0회.
+
+### SC-3. 표시 문자열 정본 (AC15 — 틀 「위임 규칙」 절과 review-loop §위임 모드 양쪽에 글자 그대로)
+
+`[위험군]` · `[위임 중 질문]` · `[위임 멈춤]` · `추천 자동 채택(위임)` · `확인 대기` · `마지막 확인은 메인이 한다` · `사용자 기결정` · `되돌릴 수 없는 일` · `인증·인가·비밀값의 경계` · `저장된 데이터의 손상·유실` · `동작을 바꾸거나 새로 만든다` · `애매하면 묻는다` · `승인 대기(바깥 일)` — 그리고 양쪽에 「종료 표지 전에」 직접 묻는 끝 확인. 대장 상태 값 = `확인 대기` · `확인 (<날짜>, <지점>)` · `번복 → …` · `마지막 확인`(review-loop 대장 형식 설명).
+
+### SC-4. 분량 (LF — `git cat-file -s HEAD:<경로>` · plan 작성 때 HEAD `f40d37f`에 task 편집을 적용한 가조립 값)
+
+| 파일 | 상한 | 가조립 |
+|---|---|---|
+| review-loop SKILL.md | 90,005B (1.5.0 D23) | 89,900B (여유 105B) |
+| orchestrate SKILL.md | 17,408B (1.2.1 D9) | 16,877B |
+| templates/track-prompt.md · references/delegation.md · dev-cycle SKILL.md | 없음 | 8,391B · 9,588B · 17,003B |
+
+넘치면 그 task의 새 문구를 줄인다 — 상한은 바꾸지 않는다(D58).
+
+### SC-5. 용어
+
+모드 이름 = 직접 · 위임(영어 direct · delegated / 일본어 直接 · 委任). 끝까지 가는 위임의 반대 지정 = 「단계마다 멈춤」(stop each stage / 段階ごとに停止). **「수동」이 남아도 되는 곳(모드 이름 아님)**: orchestrate SKILL.md ② ERR 줄 「수동 감시」 · review-loop §4 「사용자가 수동 대조」 · doctor(이 트랙 대상 아님) · README.ko 271행 「수동으로 칠 필요 없이」 · README.ja 219행 「手動で設定する」 · README 3종 225행의 병기 1곳씩.
+
+### SC-6. 게이트 명령 (POSIX 기기 — macOS · Linux)
+
+```bash
+node --check dev-workflow/skills/orchestrate/scripts/orchestrate.mjs
+node --test tests/orchestrate/orchestrate.test.mjs                 # 67건 전부 통과(폴더 인자 금지)
+node --test tests/hooks/compact-reread-hook.test.mjs               # 기준선 11건 통과
+grep -cE '\$[0-9]' <고친 SKILL.md · 틀 · 참조 문서>                 # 각 0
+git cat-file -s HEAD:<SKILL.md>                                     # SC-4 상한 이하
+git log --format=%B ec84ac0..HEAD | grep -ciE 'co-authored|generated with|claude-session'   # 0
+```
+
+Windows에서는 `tests/orchestrate`를 돌리지 않는다(가짜 `orca`가 실행되지 않아 실제 CLI가 불린다 — D40). `node --check`와 grep · 분량 검사는 어디서나 된다. BSD grep에서는 `\b` 대신 `grep -w`를 쓴다.
+
+### SC-7. 커밋 규칙
+
+- 이 트랙의 워크트리 브랜치(`…/questions-direct-full-delegation`)에 커밋한다. **push · main 머지 금지**(바깥 일 — 사용자 확인).
+- AI 서명·트레일러(`Co-Authored-By` · `Generated with` · `Claude-Session`) 금지.
+- 접두: `test(orchestrate)` · `feat(orchestrate|review-loop)` · `docs(orchestrate|dev-cycle|readme|spec|plan)` · `fix(<대상>)` · `release:` — 본문 한국어, 끝에 `(1.7.0 task-NN …)`.
+- task당 1커밋(09는 어긋남이 있을 때만) + 완료 기록 커밋(계약 ④).
+- 공개 저장소 — 사용자 이름 · 회사 · 고객 · 다른 저장소의 고유 내용 · 기기 주소를 쓰지 않는다(AC12).
+
+## Task table
+
+| # | title | status | file | deps | outcome |
+|---|-------|--------|------|------|---------|
+| 01 | 감시 시험 갱신 · `key` 시험 삭제 (RED) | [ ] | [task-01](2026-12-04-questions-direct-full-delegation/task-01-watch-tests-red.md) | — | |
+| 02 | `watch` 열린 창 처리 · `key` 삭제 (GREEN) | [ ] | [task-02](2026-12-04-questions-direct-full-delegation/task-02-watch-open-window.md) | 01 | |
+| 03 | review-loop §위임 모드 다시 쓰기 | [ ] | [task-03](2026-12-04-questions-direct-full-delegation/task-03-review-loop-delegated.md) | — | |
+| 04 | 트랙 지시문 틀 1.7.0 구성 | [ ] | [task-04](2026-12-04-questions-direct-full-delegation/task-04-track-prompt-template.md) | 03 | |
+| 05 | 메인 위임 절차 참조 문서 신설 | [ ] | [task-05](2026-12-04-questions-direct-full-delegation/task-05-delegation-reference.md) | — | |
+| 06 | orchestrate SKILL.md | [ ] | [task-06](2026-12-04-questions-direct-full-delegation/task-06-orchestrate-skill-md.md) | 05 | |
+| 07 | dev-cycle 세션 모드 · 결정 기록 | [ ] | [task-07](2026-12-04-questions-direct-full-delegation/task-07-dev-cycle.md) | — | |
+| 08 | README 3종 | [ ] | [task-08](2026-12-04-questions-direct-full-delegation/task-08-readme.md) | 05 | |
+| 09 | 교차 검증 AC1~AC15 | [ ] | [task-09](2026-12-04-questions-direct-full-delegation/task-09-cross-check.md) | 01~08 | |
+
+**구현 순서** = 표 번호 순서로 디스패치한다(03 · 05 · 07은 서로 독립 — 같은 체크아웃에서는 차례로).
+
+**SDD 실행 범위 = 위 표(task-01~09) 전부.** 위 표가 전건 `[x]`이면 7 impl 완료다(dev-cycle 7단계 판별 — 아래 「SDD 밖 task」 표는 판별 대상이 아니다). 7 · 8단계는 POSIX 기기에서 한다(D40).
+
+**review-loop(impl) 입도**: 통합 1회(task-01~09). base = task-01 커밋의 부모(`git log --format=%H --grep='1.7.0 task-01 RED' -1`의 `^`). §1 impl 게이트 = SC-6. 보안 판정 = 이 트랙은 spec 루프에서 `yes (호출자 지정)`였다(접촉면 = 사람을 부르는 안전장치의 경계) — 띄울 때 그 값을 넘긴다(D65).
+
+**impl ledger 종결 행 계약(task-10 게이트 ①이 소비)**: review-loop(impl)는 성공 종료 시 impl ledger 절 안에 `**종결(YYYY-MM-DD)**: `로 시작하는 한 줄을 쓰고 `미확인 FIXED 큐 0` · `미판정 blocking 0` · `최종 verdict pass`(확인 라운드 없는 빠른 종료면 `빠른 종료`) 세 문구를 담는다.
+
+## SDD 밖 task (9단계 이후 — dev-cycle 7단계 판별 · SDD convergence 대상 아님)
+
+| # | title | status | file | deps | outcome |
+|---|-------|--------|------|------|---------|
+| 10 | 릴리스 1.7.0 — **9단계, SDD 디스패치 대상 아님** | [ ] | [task-10](2026-12-04-questions-direct-full-delegation/task-10-release-1-7-0.md) | 01~09 + review-loop(impl) 종결 | |
+| 11 | AC13 실측 ① · ② — **트랙 완료 조건** | [ ] | [task-11](2026-12-04-questions-direct-full-delegation/task-11-ac13-field-check.md) | 10 + push · 머지 · 설치 갱신 | |
+
+task-10은 8 review-loop(impl)가 성공 종결한 뒤 새 세션이, task-11은 push · 머지 · 설치 갱신(사용자 확인) 뒤 새로 띄운 메인 세션 아래에서 단독 실행한다. **완료 권위 = 이 커밋된 표 + 각 task의 AC.**
+
+## AC ↔ task 대응
+
+| AC | 내용(1줄) | task |
+|---|---|---|
+| AC1 | orchestrate 질문 경로 — ③ 표 4행 · 중계 금지 · 결정 기록 · 전송 조건 | 06 · 09 |
+| AC2 | 지시문 틀 — 고정 절 3개 · 모드 문구 2종 · 끝 확인 줄 2종 · 판독 첫 줄 | 04 · 09 |
+| AC3 | 감시 스텁 시험 — 신규 ①~⑩ · 갱신 9건 · `key` 시험 0 | 01 · 02 · 09 |
+| AC4 | 감시 문서 · 스크립트 — ② 판정 목록 · `key` usage ERR | 02 · 06 · 09 |
+| AC5 | 단계 종료 — ④ 대장 항목 · 터미널 처분 · 단계 경계 · 규약 자리 | 06 · 09 |
+| AC6 | review-loop §위임 모드 ①~⑧ · 참조 문서 없음 | 03 · 09 |
+| AC7 | 참조 문서 8항목 · ① 2 요지 · 자가 점검 무변경 | 05 · 06 · 09 |
+| AC8 | dev-cycle 세션 모드 · 폴백 무변경 · 결정 기록 | 07 · 09 |
+| AC9 | 분량 · 게이트(POSIX) | 01~08 각 task · 09 |
+| AC10 | README 3종 | 08 · 09 |
+| AC11 | `plugin.json` 1.7.0 | 10 |
+| AC12 | 공개 저장소 | SC-7 · 09 · 11 |
+| AC13 | 실측 ① · ② (트랙 완료 조건) | 11 |
+| AC14 | 용어 「수동」 0(제외 목록만) | 03 · 04 · 05 · 06 · 07 · 08 · 09 |
+| AC15 | 문구 일치(절 범위) | 03 · 04 · 09 |
+
+spec §2 범위 표의 모든 행 = SC-1의 task로 덮인다(spec 문서 행 = 10 · 11 · 각 단계의 기록). §6 릴리스 절차 = task-10(게이트 · version · 안내 · 승인 대기) · task-11(실측 · 기록).
+
+## 확인 대기 대장
+
+| # | 일시 | phase·지점 | 질문 요지(쉬운 말 1줄) | 채택 선택지 | 출처 | 상태 |
+|---|---|---|---|---|---|---|
+| 1 | 2026-12-04 | plan 작성 · task-06 | [위험군] orchestrate ① 4 보안 판정 줄에 「끝까지 가는 위임은 구간 첫 단계에 1회」를 덧붙일까(spec §2 범위 표에 ① 4는 없지만 D65와 본문을 맞춘다) | 덧붙인다(문구 다듬기 — D65 그대로) | 추천 자동 채택(위임) | 확인 대기 |
+| 2 | 2026-12-04 | plan 작성 · task-03 | review-loop가 분량 상한(90,005B)을 넘는 가조립(90,968B)을 어떻게 맞출까 | 새 §위임 모드 문구를 줄인다(예시 괄호 축약 · fail-closed 7곳은 포인터 · 중복 줄 생략) → 89,900B | 추천 자동 채택(위임) | 확인 대기 |
+| 3 | 2026-12-04 | plan 작성 · task-03 | review-loop §위임 모드의 지점별 표에서 같은 동작인 지점(즉시 · batch · 확인 라운드 · auto-rounds 0)을 한 행으로 합칠까 | 합친다(AC6 ④가 허용) | 추천 자동 채택(위임) | 확인 대기 |
+| 4 | 2026-12-04 | plan 작성 · task-06 | orchestrate ① 1의 「1.2.0 미만이면 구버전 운영(③ 표 3행)도」를 어떻게 할까(③ 표 3행이 바뀌어 가리킬 대상이 없다) | 지운다 | 추천 자동 채택(위임) | 확인 대기 |
+| 5 | 2026-12-04 | plan 작성 · task-04 | 지시문 틀 「위임 규칙」 절의 정본 안내 문장을 어디에 둘까 | 절 끝에 둔다(AC2 「절의 첫 줄 = 판독」) | 추천 자동 채택(위임) | 확인 대기 |
+| 6 | 2026-12-04 | plan 작성 · task-01 | 감시 시험이 「열린 창으로 읽혔다」를 무엇으로 확인할까 · 갱신 9건은 어떻게 끝낼까 | 생존 확인(`terminal show`) 호출 수로 본다 · 두 번째 생존 확인에서 미연결 → `TIMEOUT` | 추천 자동 채택(위임) | 확인 대기 |
+| 7 | 2026-12-04 | plan 작성 · task-02 | 열린 창 동안의 확인 간격과 생존 확인 방법을 어떻게 할까(spec은 「구현에서 정하되 평소보다 짧게 하지 않는다」) | 평소 간격 그대로 · 기존 `alive()`를 불러 같은 판정 · `alive()` 반환에서 `key` 전용 값만 뺀다(출력 줄 무변경) | 추천 자동 채택(위임) | 확인 대기 |
+| 8 | 2026-12-04 | plan 작성 · task-09 · 10 · 11 | 교차 검증 · 릴리스 · 실측을 어떻게 나눌까 | 교차 검증은 SDD 마지막 task(09) · 릴리스(10)와 AC13 실측(11)은 SDD 밖 · 릴리스 안내는 릴리스 커밋 본문과 보고에 · 실측 기록은 spec의 새 절 | 추천 자동 채택(위임) | 확인 대기 |
+| 9 | 2026-12-04 | plan 작성 · task-09 | 공개 저장소 검사(AC12)에서 사람 · 회사 이름을 어떻게 볼까 | 기기 주소 · 메일 · 홈 경로는 패턴으로, 이름은 눈으로 — 이름 목록을 공개 저장소에 적지 않는다 | 추천 자동 채택(위임) | 확인 대기 |
