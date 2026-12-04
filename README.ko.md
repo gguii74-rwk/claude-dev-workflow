@@ -212,7 +212,7 @@ brainstorming으로 뽑은 **spec 초안을 plan·구현으로 넘기기 전에*
 
 동봉 스크립트 `scripts/orchestrate.mjs`(오르카 상세의 유일한 거처): `watch`(트랙 상태) · `alive`(터미널 **과** claude 세션 생존 — exit 0 생존 / 1 종료 / 2 판독 불가 / 3 stale 핸들). 동봉 템플릿 `templates/track-prompt.md`(역할 · 읽을 파일 · 기결정 · 진행 범위 · review-loop 인자 · 사실 확인 · 정지 조건 · `[TRACK-DONE …]`/`[TRACK-HANDOFF …]` 표지 · 질문 쓰는 법 · 결정 기록 · 위임 규칙). 동봉 참조 문서 `references/delegation.md`(메인의 위임 운영 절차).
 
-> ⚠️ 위임 트랙의 기동 명령 기본값에는 `--dangerously-skip-permissions`가 들어 있다 — 권한 창을 누를 사람이 없어서다. 안전장치는 프롬프트의 정지 조건(push 금지·비가역 금지)과 꼭 묻는 결정 네 가지(되돌릴 수 없는 일 · 인증·인가·비밀값의 경계 · 저장된 데이터의 손상·유실 · 사용자 기결정의 뜻 변경)이고, 그래도 뜨는 권한 창은 사용자가 그 창에서 답한다 — 메인은 누르지 않는다(사용자 부재면 자동 거부되고, 트랙이 단계 끝 보고에 적는다).
+> ⚠️ 위임 트랙의 기동 명령 기본값에는 `--dangerously-skip-permissions`가 들어 있다 — 위임은 사용자가 자리를 비운 채 도는 일이라, 권한 창마다 멈춰 서지 않게 하려는 것이다. 안전장치는 프롬프트의 정지 조건(push 금지·비가역 금지)과 꼭 묻는 결정 네 가지(되돌릴 수 없는 일 · 인증·인가·비밀값의 경계 · 저장된 데이터의 손상·유실 · 사용자 기결정의 뜻 변경)이고, 그래도 뜨는 권한 창은 사용자가 그 창에서 답한다 — 메인은 누르지 않는다(사용자 부재면 자동 거부되고, 트랙이 단계 끝 보고에 적는다).
 
 ### 9. 압축 뒤 재읽기 훅 (자동)
 
@@ -302,6 +302,6 @@ claude-dev-workflow/
 
 `plugin.json`의 `version`을 올린 커밋에서만 사용자가 업데이트를 받는다. 버전을 생략하면 git commit SHA가 버전이 되어 매 커밋이 새 버전으로 취급된다. 사용자는 `/plugin update` 또는 백그라운드 자동 업데이트로 갱신한다.
 
-테스트: `node --test tests/orchestrate/orchestrate.test.mjs`(orchestrate — 스텁 `orca`) · `node --test tests/hooks/compact-reread-hook.test.mjs`(압축 뒤 재읽기 훅) · `node --test tests/mr-review/adapter.test.mjs tests/mr-review/collect.test.mjs tests/mr-review/check.test.mjs tests/mr-review/deploy.test.mjs tests/mr-review/pack.test.mjs tests/mr-review/report.test.mjs`(mr-review — 가짜 `glab`·로컬 bare git, 실제 GitLab·오르카 불필요). 이 repo에는 npm 게이트가 없다(폴더 인자 금지 — Node 21 이상은 모듈 경로로 해석).
+테스트: `node --test tests/orchestrate/orchestrate.test.mjs`(orchestrate — 스텁 `orca`) · `node --test tests/hooks/compact-reread-hook.test.mjs`(압축 뒤 재읽기 훅) · `node --test tests/mr-review/adapter.test.mjs tests/mr-review/collect.test.mjs tests/mr-review/check.test.mjs tests/mr-review/deploy.test.mjs tests/mr-review/pack.test.mjs tests/mr-review/report.test.mjs`(mr-review — 가짜 `glab`·로컬 bare git, 실제 GitLab·오르카 불필요). 이 repo에는 npm 게이트가 없다(폴더 인자 금지 — Node 21 이상은 모듈 경로로 해석). 게이트로 돌릴 때는 출력을 파일로 받고(명령 뒤에 `> <파일> 2>&1`) 통과 여부는 그 명령의 종료 코드로, 결과 줄은 그 파일에서 읽는다 — 실패한 시험의 이름과 출력이 그 파일에 남는다.
 
 **README는 3개 언어로 유지한다** — `README.md`(영어, 기본) / `README.ko.md` / `README.ja.md`. 내용을 바꿀 때는 **3개 파일을 함께 갱신**한다(드리프트 방지).

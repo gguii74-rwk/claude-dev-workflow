@@ -212,7 +212,7 @@ brainstorming で得た **spec ドラフトを plan・実装に渡す前に**敵
 
 同梱スクリプト `scripts/orchestrate.mjs`（Orca 詳細の唯一の置き場）: `watch`（トラック状態）· `alive`（ターミナル**と** claude セッションの生存 — exit 0 生存 / 1 終了 / 2 判読不能 / 3 stale ハンドル）。同梱テンプレート `templates/track-prompt.md`（役割 · 読むファイル · 既決定 · 進行範囲 · review-loop 引数 · 事実確認 · 停止条件 · `[TRACK-DONE …]`/`[TRACK-HANDOFF …]` 標識 · 質問の書き方 · 決定の記録 · 委任規則）。同梱の参照文書 `references/delegation.md`（メインの委任運用手順）。
 
-> ⚠️ 委任トラックの起動コマンドのデフォルトには `--dangerously-skip-permissions` が入っている — 権限ダイアログを押す人がいないからだ。安全装置はプロンプトの停止条件（push 禁止・不可逆禁止）と必ず尋ねる決定 4 つ（元に戻せない変更 · 認証・認可・秘密値の境界 · 保存データの破損・消失 · ユーザーの既決定の意味の変更）で、それでも出る権限ダイアログはユーザーがそのダイアログで答える — メインは押さない（ユーザー不在なら自動拒否され、トラックが段階終了の報告に書く）。
+> ⚠️ 委任トラックの起動コマンドのデフォルトには `--dangerously-skip-permissions` が入っている — 委任はユーザーが席を外したまま進む仕事なので、権限ダイアログのたびに止まらないようにするためだ。安全装置はプロンプトの停止条件（push 禁止・不可逆禁止）と必ず尋ねる決定 4 つ（元に戻せない変更 · 認証・認可・秘密値の境界 · 保存データの破損・消失 · ユーザーの既決定の意味の変更）で、それでも出る権限ダイアログはユーザーがそのダイアログで答える — メインは押さない（ユーザー不在なら自動拒否され、トラックが段階終了の報告に書く）。
 
 ### 9. 圧縮後の再読込フック（自動）
 
@@ -302,6 +302,6 @@ claude-dev-workflow/
 
 `plugin.json` の `version` を上げたコミットでのみユーザーは更新を受け取る。version を省略すると git commit SHA がバージョンになり、毎コミットが新バージョン扱いになる。ユーザーは `/plugin update` またはバックグラウンド自動更新で更新する。
 
-テスト: `node --test tests/orchestrate/orchestrate.test.mjs`（orchestrate — スタブ `orca`）· `node --test tests/hooks/compact-reread-hook.test.mjs`（圧縮後の再読込フック）· `node --test tests/mr-review/adapter.test.mjs tests/mr-review/collect.test.mjs tests/mr-review/check.test.mjs tests/mr-review/deploy.test.mjs tests/mr-review/pack.test.mjs tests/mr-review/report.test.mjs`（mr-review — 偽 `glab` とローカル bare git。実際の GitLab・Orca は不要）。この repo に npm ゲートはない（ディレクトリ引数は禁止 — Node 21 以上はモジュールパスとして解釈）。
+テスト: `node --test tests/orchestrate/orchestrate.test.mjs`（orchestrate — スタブ `orca`）· `node --test tests/hooks/compact-reread-hook.test.mjs`（圧縮後の再読込フック）· `node --test tests/mr-review/adapter.test.mjs tests/mr-review/collect.test.mjs tests/mr-review/check.test.mjs tests/mr-review/deploy.test.mjs tests/mr-review/pack.test.mjs tests/mr-review/report.test.mjs`（mr-review — 偽 `glab` とローカル bare git。実際の GitLab・Orca は不要）。この repo に npm ゲートはない（ディレクトリ引数は禁止 — Node 21 以上はモジュールパスとして解釈）。ゲートとして実行するときは出力をファイルに受け（コマンドの後ろに `> <ファイル> 2>&1`）、合否はそのコマンドの終了コードで、結果行はそのファイルから読む — 失敗したテストの名前と出力がそのファイルに残る。
 
 **README は 3 言語で維持する** — `README.md`（英語、デフォルト）/ `README.ko.md` / `README.ja.md`。内容を変えるときは **3 ファイルを一緒に更新**する（ドリフト防止）。
