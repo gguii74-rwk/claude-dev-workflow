@@ -13,7 +13,7 @@
 | ui-mockup | skill | `/dev-workflow:ui-mockup` | (옵션, 3.5단계) 굳은 spec이 화면을 만들거나 구성을 바꿀 때: 비실행 HTML 목업을 발산해 사용자가 고르고, UI 결정을 spec에 기결정으로 기록 |
 | setup | skill | `/dev-workflow:setup` | (명시 요청 시) 이 repo의 CLAUDE.md에 파이프라인 규약 포인터를 멱등 삽입 |
 | doctor | skill | `/dev-workflow:doctor` | 환경 4항목(설치본 버전 · 마켓플레이스 최신 · codex · 압축 지점 설정)을 읽기 전용으로 일괄 진단하고, 조치는 기존 경로로 위임 |
-| orchestrate | skill | `/dev-workflow:orchestrate` | (1.2.0 이상) **메인 세션**이 트랙을 오르카 터미널로 운영하는 공통 절차 — 기동 · 감시 · 질문 라우팅 · 단계 종료 검증·핸드오프 · 후계 (프로젝트 규약 우선) |
+| orchestrate | skill | `/dev-workflow:orchestrate` | (1.2.0 이상) **메인 세션**이 트랙을 오르카 터미널로 운영하는 공통 절차 — 기동 · 감시 · 단계 종료 검증·핸드오프 · 위임 일 이어 가기 · 후계 (프로젝트 규약 우선) |
 | mr-review | skill | `/dev-workflow:mr-review <프로젝트> <iid>` | (1.3.0 이상) **남의 MR**을 읽기 전용으로 리뷰 — 작성 규칙 기계 검사 · 리뷰 head 고정 · 두 모델(Claude 서브에이전트 + Codex task) 독립 검토 · 팀 정책 판정 4종 형식의 초안 리포트. 프로젝트 어댑터 문서 필요 |
 | 압축 뒤 재읽기 | SessionStart hook (`compact`) | (자동) | (1.5.0 이상) 대화가 압축(요약)된 직후 고정 안내문을 넣는다 — dev-workflow 스킬을 실행하던 중이면 그 SKILL.md 전문과 진행 상태 파일(review-loop는 루프 파일)을 다시 읽고 하던 곳에서 이어 간다 |
 
@@ -105,7 +105,7 @@ claude plugin list                        # dev-workflow@claude-dev-workflow, co
 | `--base <ref>` | `main` | 적대검증이 비교하는 기준 브랜치(이 diff를 본다). 루프 시작 시 SHA로 해소해 모든 라운드가 같은 스냅샷을 본다 |
 | `--max <n>` | `5` | **적대(발굴) 라운드 상한.** 확인 라운드는 여기서 세지 않는다 |
 | `--confirm-rounds <n>` | `2` | **확인 라운드 예산.** 루프 전체 누적이며 재진입 시 초기화되지 않는다 |
-| `--auto-rounds <n>` | `3` | 초반 n회 **자동 모드** — 결함 자동수정 + 위험 없는 사용자 결정은 모아뒀다 한 번에 질문. `0`=매 라운드 즉시 질문, 보안 민감 작업은 `1`. 위임 모드(1.2.0 이상)는 batch 답을 트랙이 낸다 — 위험군만 사람에게 |
+| `--auto-rounds <n>` | `3` | 초반 n회 **자동 모드** — 결함 자동수정 + 위험 없는 사용자 결정은 모아뒀다 한 번에 질문. `0`=매 라운드 즉시 질문, 보안 민감 작업은 `1`. 위임 모드는 batch 답을 트랙이 낸다(1.7.0 — 사람에게 가는 것은 꼭 묻는 결정 네 가지뿐, 위험군은 표시만) |
 | `--security yes\|no` | — | (1.1.0 이상) **보안 크리티컬 트랙 판정을 미리 넘긴다** — 사용자(또는 오케스트레이터)가 이미 내린 판정을 넘길 때 쓴다. 있으면 루프가 묻지 않고 그 값으로 확정해 ledger 첫 줄·종료 요약에 출처 「호출자 지정」으로 기록한다. 생략하면 접촉면을 보고 필요 시 1회 묻는다. 세션 모드와 무관. `yes`면 `--auto-rounds 1` 병기 권고 |
 | `--resume` | — | 중단된 루프를 `.remember/loop-*.md`의 저장 상태(ledger 포함)에서 재개 |
 
@@ -198,21 +198,21 @@ brainstorming으로 뽑은 **spec 초안을 plan·구현으로 넘기기 전에*
 
 ### 8. `orchestrate` — 메인 세션의 트랙 운영
 
-(1.2.0 이상) **메인 세션**이 파이프라인 트랙을 별도 오르카 터미널로 띄워 기동 → 감시 → 질문 라우팅 → 단계 경계의 검증·핸드오프 → 후계까지 운영하는 공통 절차다. 공통 절차만 담는다 — **프로젝트 규약 우선**(repo id·브랜치·워크트리 정책·프롬프트 파일 위치·모델 배분·권한 플래그는 그 프로젝트의 CLAUDE.md·프로젝트 스킬이 정한다). 오르카 명령 상세는 스킬에 복사하지 않고 `orca skills get orca-cli`를 가리킨다.
+(1.2.0 이상) **메인 세션**이 파이프라인 트랙을 별도 오르카 터미널로 띄워 기동 → 감시 → 단계 경계의 검증·핸드오프 → (위임이면) 다음 단계 이어 가기 → 후계까지 운영하는 공통 절차다. 공통 절차만 담는다 — **프로젝트 규약 우선**(repo id·브랜치·워크트리 정책·프롬프트 파일 위치·모델 배분·권한 플래그는 그 프로젝트의 CLAUDE.md·프로젝트 스킬이 정한다). 오르카 명령 상세는 스킬에 복사하지 않고 `orca skills get orca-cli`를 가리킨다.
 
 ```
 /dev-workflow:orchestrate <트랙 · 단계 · spec 경로>
 ```
 
-- **① 기동** — 그 체크아웃의 설치 버전을 조회만 하고, 모드를 고르고(사람 단계 = 수동, review-loop(spec)부터 = 위임), 모델은 `--model`로만(트랙에 `/model`을 보내지 않는다 — 새 세션 기본값으로 저장돼 전역 settings.json을 바꾼다), 세션 id는 `--session-id`로 정한 뒤, 동봉 템플릿으로 트랙 프롬프트를 채워 터미널을 만들고 프롬프트 파일 포인터 한 줄을 보낸다. 체크아웃당 트랙 1개.
-- **② 감시** — 대기마다 `watch`를 백그라운드로 1회. 판정 `DONE | HANDOFF | SETTLED | QUESTION | PERMISSION | TIMEOUT | ERR`.
-- **③ 질문** — 사람 단계와 수동으로 돌리는 트랙은 전부 사용자에게. 위임 트랙은 위험군(critical · 보안 · 방향 전제 · AC·목표·비목표·기결정 변경 · `[감사 이의]` · 권한 프롬프트)만 사용자에게. push · 다른 머신 변경 · 외부 실측 · 비가역은 언제나 사용자. 모든 전송 직전 `alive` 후 화면 재확인.
-- **④ 단계 종료** — 메인이 트랙 보고를 직접 검증(커밋 범위 · 게이트 · AI 서명 · diff 범위 · 확인 대기 대장)하고 대기 항목을 사용자에게 물은 뒤 핸드오프를 쓰고 단계 경계에서 멈춘다.
+- **① 기동** — 그 체크아웃의 설치 버전을 조회만 하고, 모드를 고르고(사람 단계 = 직접, review-loop(spec)부터 = 위임 — 위임 트랙을 띄우기 전에 동봉 참조 문서 `references/delegation.md`를 읽는다), 모델은 `--model`로만(트랙에 `/model`을 보내지 않는다 — 새 세션 기본값으로 저장돼 전역 settings.json을 바꾼다), 세션 id는 `--session-id`로 정한 뒤, 동봉 템플릿으로 트랙 프롬프트를 채워 터미널을 만들고 프롬프트 파일 포인터 한 줄을 보낸다. 체크아웃당 트랙 1개.
+- **② 감시** — 대기마다 `watch`를 백그라운드로 1회. 판정 `DONE | HANDOFF | SETTLED | TIMEOUT | ERR`. 질문·권한 창이 열려 있는 동안은 판정 없이 계속 기다린다(메인을 깨우지 않는다).
+- **③ 질문** — 질문은 작업 세션이 직접 묻는다 — 메인은 중계하지도 대신 입력하지도 않는다. 사용자는 알림을 눌러 그 터미널의 창에서 답한다. 메인이 묻는 것은 메인 자신의 질문뿐이다(push · 다른 머신 변경 · 외부 실측 · 비가역 · 위임의 마지막 확인). 메인이 트랙에 보내는 것은 포인터 · 「상태를 보고하라」 · `/exit`뿐이고, `alive`가 프롬프트 박스일 때만 보낸다.
+- **④ 단계 종료** — 메인이 트랙 보고를 직접 검증(커밋 범위 · 게이트 · AI 서명 · diff 범위 · 확인 대기 대장)하고 핸드오프를 쓴다. 직접 · 「단계마다 멈춤」 트랙은 단계 경계에서 멈추고, 끝까지 가는 위임은 메인이 묻지 않고 다음 단계를 띄운 뒤 구현 검토가 끝나면 한 번 확인받는다(마지막 확인).
 - **⑤ 후계 · 페어링 · 다중 트랙** — `HANDOFF`는 보고하고 재개 지시를 기다리며, 재개할 때는 옛 세션 종료를 확인한 뒤에 새 터미널을 띄우고(닫기 전 codex 잡 확인 명령 = 동봉 참조 문서 `references/codex-job-check.md`), 예기치 않게 끝난 트랙은 `claude --resume <세션 id>`로 복구하며, 원격 트랙은 `--environment`로 운영한다.
 
-동봉 스크립트 `scripts/orchestrate.mjs`(오르카 상세의 유일한 거처): `watch`(트랙 상태) · `alive`(터미널 **과** claude 세션 생존 — exit 0 생존 / 1 종료 / 2 판독 불가 / 3 stale 핸들) · `key`(TUI 키 `enter` `tab` `shift-tab` `up` `down` `text`). 동봉 템플릿 `templates/track-prompt.md`(역할 · 읽을 파일 · 기결정 · 진행 범위 · review-loop 인자 · 사실 확인 · 정지 조건 · `[TRACK-DONE …]`/`[TRACK-HANDOFF …]` 표지).
+동봉 스크립트 `scripts/orchestrate.mjs`(오르카 상세의 유일한 거처): `watch`(트랙 상태) · `alive`(터미널 **과** claude 세션 생존 — exit 0 생존 / 1 종료 / 2 판독 불가 / 3 stale 핸들). 동봉 템플릿 `templates/track-prompt.md`(역할 · 읽을 파일 · 기결정 · 진행 범위 · review-loop 인자 · 사실 확인 · 정지 조건 · `[TRACK-DONE …]`/`[TRACK-HANDOFF …]` 표지 · 질문 쓰는 법 · 결정 기록 · 위임 규칙). 동봉 참조 문서 `references/delegation.md`(메인의 위임 운영 절차).
 
-> ⚠️ 위임 트랙의 기동 명령 기본값에는 `--dangerously-skip-permissions`가 들어 있다 — 권한 창을 누를 사람이 없어서다. 안전장치는 프롬프트의 정지 조건(push 금지·비가역 금지)과 언제나 사용자에게 묻는 라우팅 행이고, 그래도 뜨는 권한 창은 메인이 허용하지 않는다(사용자 부재면 자동 거부된다).
+> ⚠️ 위임 트랙의 기동 명령 기본값에는 `--dangerously-skip-permissions`가 들어 있다 — 권한 창을 누를 사람이 없어서다. 안전장치는 프롬프트의 정지 조건(push 금지·비가역 금지)과 꼭 묻는 결정 네 가지(되돌릴 수 없는 일 · 인증·인가·비밀값의 경계 · 저장된 데이터의 손상·유실 · 사용자 기결정의 뜻 변경)이고, 그래도 뜨는 권한 창은 사용자가 그 창에서 답한다 — 메인은 누르지 않는다(사용자 부재면 자동 거부되고, 트랙이 단계 끝 보고에 적는다).
 
 ### 9. 압축 뒤 재읽기 훅 (자동)
 
@@ -222,7 +222,7 @@ brainstorming으로 뽑은 **spec 초안을 plan·구현으로 넘기기 전에*
 
 **압축 지점 설정.** settings.json(사용자 · 프로젝트 · 로컬 어디든)에 설정 키 1줄 `"autoCompactWindow": 600000`을 넣으면 모든 모델에 걸린다. 세션 안의 `/autocompact`는 현재 모델에만 저장된다(`modelSettings` — 같은 파일의 설정 키보다 그 모델에는 우선한다). 값 범위는 100,000~1,000,000 · 환경 변수 `CLAUDE_CODE_AUTO_COMPACT_WINDOW`가 있으면 그 값이 우선 · 모델 창보다 크면 모델 창으로 깎여 200K 모델에는 영향이 없다. 60만은 이 플러그인의 출발값이라 조정 대상이다.
 
-**세션 모드 — 수동 / 위임 (1.1.0 이상).** 메인 세션(오케스트레이터)이 트랙 세션을 띄우고 그 질문에 대신 답하는 운영을 위해 세션 모드를 고른다. **수동**(기본 — `DEV_WORKFLOW_MODE` 미설정)은 사람이 단계별로 확인하며 진행하고, **위임**(`DEV_WORKFLOW_MODE=delegated` — 앞뒤 공백을 뗀 값이 정확히 일치할 때만, 그 외 값은 수동)은 야간·부재 중에 에이전트(통상 메인 세션)가 이 세션의 사용자 역할을 대행한다 — 질문은 오케스트레이터가 답한다. 브레인스토밍·harden-spec·ui-mockup은 사람·취향 단계라 모드와 무관하게 사람이 하고, 그 뒤 review-loop(spec)부터 수동 또는 위임으로 진행한다. 메인 세션 자신은 수동이다. **설정은 트랙 터미널 생성 명령의 접두**가 기본이다: `orca terminal create … --command 'DEV_WORKFLOW_MODE=delegated claude …'` — 재개용 새 터미널을 띄울 때도 같은 접두를 붙인다. Windows(PowerShell)는 `$env:DEV_WORKFLOW_MODE='delegated'; claude …` 형태(미실측). settings.json `env`에 넣으면 프로젝트의 모든 세션 — **메인 세션까지** — 위임이 되어 메인의 질문까지 자동 채택되므로 그 점을 알고 쓸 때만 쓴다. **위임 효과(1.2.0)**: ① review-loop·dev-cycle이 위험군 외 질문의 추천안을 자동 채택한다 — 위험군(critical·보안·방향 전제·AC·목표·비목표·기결정 변경)은 여전히 묻고, 자동 채택한 결정은 출처 `추천 자동 채택(위임)`으로 기록되어 확인 라운드의 감사 대상이 된다 ② 그 결정은 **확인 대기 대장**(spec·plan 말미 `## 확인 대기 대장`)에 모여 단계 경계에서 사용자가 확인·번복한다. 구버전 설치본은 이 변수를 모른다 — `doctor`로 버전을 확인한다.
+**세션 모드 — 직접 / 위임 (1.1.0 이상 · 1.7.0에서 위임의 뜻이 바뀌었다).** 메인 세션(오케스트레이터)이 트랙 세션을 띄워 운영할 때 세션 모드를 고른다. **직접**(1.6.1까지의 이름: 수동 — 기본, `DEV_WORKFLOW_MODE` 미설정)은 스킬이 묻도록 정한 질문을 사용자가 그 터미널에서 직접 답한다. **위임**(`DEV_WORKFLOW_MODE=delegated` — 앞뒤 공백을 뗀 값이 정확히 일치할 때만, 그 외 값은 직접)은 작업 세션이 스스로 정하고 끝에 확인받는다: 꼭 묻는 결정 네 가지(되돌릴 수 없는 일 · 인증·인가·비밀값의 경계 · 저장된 데이터의 손상·유실에 닿는 동작을 바꾸거나 새로 만들 때 + 사용자 기결정의 뜻을 바꿀 때)만 그 터미널에서 직접 묻고, 그 밖은 추천안으로 정해 출처 `추천 자동 채택(위임)`으로 기록하고 **확인 대기 대장**(spec·plan 말미 `## 확인 대기 대장`)에 모은다 — 예전 같으면 물었을 위험군은 `[위험군]` 표시만 한다. 메인이 위임으로 띄운 일은 **끝까지**(기본) 간다 — 메인이 묻지 않고 다음 단계를 이어 띄우고, 구현 검토가 끝난 뒤 대신 정한 것을 한 번 확인받는다. 단계마다 확인하고 싶으면 **「단계마다 멈춤」**을 지정한다(보안 민감한 일은 이것이 기본). 메인 없이 값만 켠 세션은 끝내기 전에 대신 정한 것을 그 터미널에서 직접 확인받는다. 막히면 첫 줄 `[위임 멈춤]`으로 보고하고 멈추며, push · 설치 같은 바깥 일은 하지 않고 「승인 대기(바깥 일)」로 보고한다. 브레인스토밍·harden-spec·ui-mockup은 사람·취향 단계라 모드와 무관하게 직접이고, review-loop(spec)부터 직접 또는 위임으로 진행한다. 메인 세션 자신은 직접이다. **설정은 트랙 터미널 생성 명령의 접두**가 기본이다: `orca terminal create … --command 'DEV_WORKFLOW_MODE=delegated claude …'` — 재개용 새 터미널을 띄울 때도 같은 접두를 붙인다. Windows(PowerShell)는 `$env:DEV_WORKFLOW_MODE='delegated'; claude …` 형태(미실측). settings.json `env`에 넣으면 프로젝트의 모든 세션 — **메인 세션까지** — 위임이 되어 메인의 질문까지 스스로 정해지므로 그 점을 알고 쓸 때만 쓴다(1.7.0으로 갱신하는 순간 이 값의 동작이 바뀐다). 1.7.0으로 갱신한 뒤에는 **메인 세션을 새로 띄운 뒤** 위임 트랙을 띄운다(옛 메인 세션은 새 트랙의 끝 확인 창에 대신 답할 수 있다). 구버전 설치본은 이 변수를 모르거나 옛 뜻으로 읽는다 — `doctor`로 버전을 확인한다.
 
 ### 10. `mr-review` — 남의 MR 두 모델 리뷰 초안
 
@@ -290,7 +290,7 @@ claude-dev-workflow/
 ├── dev-workflow/                     # 플러그인
 │   ├── .claude-plugin/plugin.json    # name, version, dependencies(codex@openai-codex)
 │   ├── skills/{dev-cycle,harden-spec,ui-mockup,writing-plans-split,review-loop,setup,doctor,orchestrate}/SKILL.md
-│   ├── skills/orchestrate/{SKILL.md,scripts/orchestrate.mjs,templates/track-prompt.md,references/codex-job-check.md}
+│   ├── skills/orchestrate/{SKILL.md,scripts/orchestrate.mjs,templates/track-prompt.md,references/codex-job-check.md,references/delegation.md}
 │   ├── skills/mr-review/{SKILL.md,scripts/mr-review.mjs,scripts/lib/{adapter,gitlab,collect,check,deploy,pack,report}.mjs}
 │   └── hooks/{hooks.json, scripts/compact-reread-hook.mjs}
 ├── tests/orchestrate/                # orchestrate.mjs 테스트(스텁 orca — 플러그인 밖)
