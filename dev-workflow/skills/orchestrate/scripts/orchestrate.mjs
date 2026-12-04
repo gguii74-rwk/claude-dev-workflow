@@ -213,7 +213,8 @@ async function watch(handle, maxSeconds, consumed, env) {
     if (r.stale) throw new Fail(`핸들이 stale이다(${STALE_CODE}) — alive로 확인하라`);
     lines = r.lines;
     const cur = hash(bodyLines(lines));
-    if (cur !== startHash) changed = true;
+    // 열린 창 화면은 본문 전체라 해시가 늘 다르다 — 창이 없는 화면의 변화만 센다(그러지 않으면 창이 열렸다 닫히기만 해도 소비한 표지가 다시 나온다 · impl R1-F2)
+    if (cur !== startHash && inputElements(lines).dialogKind === null) changed = true;
     v = classify(lines, consumed, changed);
     if (v) return emit(v.verdict, lines, v.marker);
     // 「변화 없음 + idle」은 SETTLED가 아니다(f1) — 바뀐 뒤 안정 + idle만 · 열린 창이 있으면 SETTLED도 아니다(창이 열리면 화면 전체가 본문이라 안정으로 읽힌다)
