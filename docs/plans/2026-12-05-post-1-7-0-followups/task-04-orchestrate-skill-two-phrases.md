@@ -71,10 +71,9 @@ LF 기준 크기가 17,408을 넘으면 커밋하지 말고 멈춰 디스패처�
 
 ### Step 4 — 게이트 · 커밋
 
-엔트리포인트 SC-5 전부. 커밋 뒤 `git cat-file -s HEAD:dev-workflow/skills/orchestrate/SKILL.md` = 17401.
+먼저 `git add dev-workflow/skills/orchestrate/SKILL.md`로 스테이징한 뒤 엔트리포인트 SC-5 전부(분량 줄은 스테이징한 blob을 잰다 — 17401). 커밋 뒤 `git cat-file -s HEAD:dev-workflow/skills/orchestrate/SKILL.md` = 17401.
 
 ```bash
-git add dev-workflow/skills/orchestrate/SKILL.md
 git commit -m "docs(orchestrate): 위임 기동의 권한 우회 이유를 「자리 비운 사용자를 권한 창마다 기다리지 않게」로 · 핸드오프 메모리 구절에서 저장소 이름을 빼고 「git 저장소면 커밋」(동작 무변경) — 두 구절만 · 17,401B (1.7.1 task-04)"
 ```
 

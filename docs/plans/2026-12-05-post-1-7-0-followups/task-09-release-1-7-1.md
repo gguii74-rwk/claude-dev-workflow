@@ -49,6 +49,8 @@ grep -nE '^\| .*\| 번복 \([^|]*\|$' docs/plans/2026-12-05-post-1-7-0-followups
 
 ### 4. version — 단독 커밋
 
+**재개 분기 먼저** — 이 세션이나 앞 세션이 릴리스 커밋을 이미 만들고 끊겼을 수 있다: `git log --format='%H %s' -E --grep='^release: 1\.7\.1 ' 28f5d2a..HEAD`가 한 줄이면 그 커밋을 검증한다 — `git show --stat --format= <그 SHA>`가 `dev-workflow/.claude-plugin/plugin.json` 1 file · 1 insertion · 1 deletion뿐이고 `git show <그 SHA> -- dev-workflow/.claude-plugin/plugin.json`이 `"version": "1.7.0"` → `"version": "1.7.1"` 한 줄 바꿈이며 본문에 아래 안내 3줄이 있으면 이 Step을 건너뛰고 그 SHA로 Step 5부터 잇는다. 둘 이상이거나 검증이 어긋나면 멈추고 보고한다(새 릴리스 커밋을 만들지 않는다). 없으면 아래대로 한다.
+
 `dev-workflow/.claude-plugin/plugin.json`의 `"version": "1.7.0"`을 `"version": "1.7.1"`로 바꾼다(그 밖의 필드 무변경).
 
 ```bash
