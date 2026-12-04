@@ -157,6 +157,32 @@ task-09는 8 review-loop(impl)가 성공 종결하고 메인의 마지막 확인
 
 spec §2 범위 표의 모든 행 = SC-1의 task로 덮인다. §6 릴리스 절차 = task-09.
 
+## 적대검증 ledger (plan)
+
+보안 크리티컬: no (호출자 지정) — 접촉면 권한(권한 우회 플래그의 이유 문구 · 승인 없는 push를 잡는 원격 확인 규칙) 감지
+
+- 루프: `/review-loop --phase plan --security no --auto-rounds 3 --base 28f5d2a`(위임 · 끝까지 — 끝 확인은 메인) · base = `28f5d2a` · 예산 적대 5 · 확인 2 · 입도 = plan 통합 1회(엔트리포인트 + task 9개).
+- 사전 게이트: 내용 관문 충족 · 분할 plan 규약은 이 저장소 CLAUDE.md에 없어 형식 관문 ①②④는 해당 없음(그래도 Execution contract 블록은 설치본 writing-plans-split 정본과 글자 그대로 같고 · Shared Contracts · task 표 status · outcome 열이 있다) · ③ 승계 ledger(spec)에 fingerprint 열 있음.
+- 승계: 대장 대기 13건(spec 7 · plan 6 — 끝 확인은 메인 몫) · **미확인 FIXED 큐에 M2 승계**(spec R6-F2 마지막 수정 `1ebd6e5` — spec §3b 「옛 블록을 처음 고칠 때」 · AC2 · plan에서 옮긴 자리 = task-03 D11 「옛 블록 · 판이 다른 메인」 첫 항목 · 원 지적 = spec ledger R6-F2 행 · C2 · C3 기록) — 그래서 이 루프는 빠른 종료를 할 수 없다.
+- score 산식 = 미판정 blocking 가중합(critical 4 · high 3 · medium 1) · 미확인 FIXED 큐 제외 · §2c 분류 직후 · 수정 전 스냅샷.
+
+| 라운드 | critical | high | medium | 신규 / 잔존 | score | 미확인 FIXED 큐 | verdict |
+|---|---|---|---|---|---|---|---|
+| R1 | 0 | 2 | 4 | 6 / 0 | 10 | 1 → 7 | needs-attention |
+
+| # | fingerprint (file · title · recommendation 요지) | sev | disposition | 근거 |
+|---|---|---|---|---|
+| M2 | spec §3b · (spec R6-F2 승계) 1.7.0 블록의 옛 원격 줄이 비었거나 빠져 옮길 값이 없으면 형식 표식이 보장되지 않음 · 같은 갱신에서 「원격 기준 값」 줄을 「기준 없음」으로 | medium | FIXED `1ebd6e5`(spec 단계 · 사용자 판정 2026-12-05) — 이 루프의 미확인 FIXED 큐 | 폴백① 이월 — 이 루프의 확인 라운드가 소멸을 본다(spec M2) |
+| R1-F1 | task-03 D9 · 원격 복구 분기가 §8의 일반 인계 판단(닫힌 터미널의 다음 액션 · 모호 멈춤) 뒤에 놓임 · §8의 1회 확인 직후 두 원격 복구 상태를 먼저 분기 | high | FIXED `c6b1203` | D9를 §8 첫 문장(1회 확인) 뒤로 옮기고 「이 문단의 나머지(다음 액션 · 터미널 판독 · HEAD 대조)보다 먼저 … 그 둘이 없을 때 적용한다」 · Step 3 · task-08 Step 3에 검사 추가 · 사본 대입으로 D1~D11 각 1회 일치 확인 |
+| R1-F2 | task-09 · 릴리스 게이트가 번복 수정 전의 impl 검토 결과를 재사용할 수 있음 · 검토가 통과한 상태와 지금 상태를 대조 | high | FIXED `c6b1203` | 게이트 ②에 「번복 행(상태 칸이 `번복 (`로 시작)에 `확인됨(` 기록이 없으면 멈춤」 검사 · 1.7.0 규칙(번복 수정분은 다음 루프 승계 또는 새 세션 확인 라운드 1회)의 기록을 게이트가 확인 · 주의 1줄 |
+| R1-F3 | task-08 Step 1 · task 파일은 `1b06f50` 뒤에 더해져 늘 diff에 나오는데 「6단계가 고쳤으면」으로 기대 · 기대 목록 정정 | medium | FIXED `c6b1203` | 기대 목록을 「5 plan 작성 커밋에서 더한 파일이라 늘 나온다」로 |
+| R1-F4 | 엔트리포인트 impl 검토 입도 · base grep `-1`이 task-01 완료 기록 커밋을 고를 수 있음 · 고정 base + 시험 포함 확인 | medium | FIXED `c6b1203` | base = task-01이 붙은 커밋 가운데 가장 오래된 것(`--reverse … \| head -1`)의 부모 · 띄우기 전에 base 대비 diff에 `1.7.1 ⑤` 시험이 있는지 확인(0이면 띄우지 않음) |
+| R1-F5 | task-08 Step 8 · task-06이 허용한 후보 철회(B6) · D27 통과를 교차 검증이 거부 · 19자리의 부분집합 · D27 기록 때만 89,705B | medium | FIXED `c6b1203` | Step 8 기대 = 19자리의 부분집합 · 빠진 자리 = task-06 outcome의 「못 줄인 건 · 되돌린 건」 · 크기 ≤ 89,505B(D27 까닭이 있으면 ≤ 89,705B) · SC-5 주석 · AC 1줄 |
+| R1-F6 | task-04 · task-06 · LF 크기 상한을 작업 트리 바이트(`wc -c`)로 잼 · 커밋될 blob 크기로 | medium | FIXED `c6b1203` | `tr -d '\r' < 파일 \| wc -c`(LF 기준 — 1.7.0 D46 「`wc -c`는 쓰지 않는다」와 일치) |
+
+- 미확인 FIXED 큐(7): M2(`1ebd6e5`) · R1-F1~F6(`c6b1203`).
+- 루프 직접 판정: 없음 · 추천 자동 채택(위임): 없음.
+
 ## 확인 대기 대장
 
 | # | 일시 | phase·지점 | 질문 요지(쉬운 말 1줄) | 채택 선택지 | 출처 | 상태 |
