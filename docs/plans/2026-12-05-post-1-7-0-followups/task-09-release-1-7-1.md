@@ -1,0 +1,95 @@
+# Task 09 — 릴리스 1.7.1 (9단계 — SDD 밖)
+
+**목적**: 8 review-loop(impl)가 성공 종결하고 메인의 마지막 확인이 끝난 뒤 `plugin.json`의 `version`만 1.7.0 → 1.7.1로 올리고(AC12 · D12), 릴리스 안내 3줄(spec §3j)을 커밋 본문에 싣는다. push · main 머지 · 각 기기 설치 갱신은 바깥 일 — 건마다 사용자 승인(D13).
+
+## Files
+
+- Modify: `dev-workflow/.claude-plugin/plugin.json` (`version`만 — description 무변경).
+- Modify: `docs/specs/2026-12-04-post-1-7-0-followups.md` (머리 「단계」 줄 — 9 릴리스 기록 한 구절).
+- Modify: `docs/plans/2026-12-05-post-1-7-0-followups.md` (SDD 밖 task 표 09행 · 마지막 확인 답을 받았으면 대장 상태 칸).
+- 고치지 않는 것: `.claude-plugin/marketplace.json`(version 필드가 없다 — spec F14) · README · 스킬 문서(릴리스 커밋은 version만).
+
+## Prep
+
+- spec §3j(버전 · 판 표기 · 릴리스 안내 3줄 · 이행) · §6 · AC12 · D12 · D13 · 한계 L9.
+- 엔트리포인트 「impl ledger 종결 행 계약」 · §Shared Contracts SC-5 · SC-6.
+- 이전 릴리스 선례: `git log --oneline main | grep 'release:'`(version만 바꾼 단독 커밋 · 제목 `release: <버전> — <요지>(impl 적대검증 …)`).
+
+## Deps
+
+task-01~08 전부 `[x]` + 8 review-loop(impl) 종결 + 메인의 마지막 확인(spec · plan 대장의 `확인 대기` 행 처리).
+
+## Steps
+
+모든 Step은 POSIX 기기에서 한다(게이트 ③에 orchestrate 시험이 있다).
+
+### 1. 게이트 ① — impl ledger 종결 행 (impl 절 안에서만 센다)
+
+```bash
+sed -n '/^## 적대검증 ledger (impl)/,/^## 확인 대기 대장/p' docs/plans/2026-12-05-post-1-7-0-followups.md | grep -cE '^\*\*종결\(20[0-9]{2}-[0-9]{2}-[0-9]{2}\)\*\*: .*미확인 FIXED 큐 0.*미판정 blocking 0.*(최종 verdict pass|빠른 종료)'
+```
+
+기대 `1`. 0이면 **멈춘다**(impl 루프 미종결). 1이어도 `## 적대검증 ledger (impl)` 절을 눈으로 확인한다.
+
+### 2. 게이트 ② — 확인 대기 대장
+
+```bash
+grep -nE '^\| .*\| 확인 대기( \(.*\))? \|$' docs/plans/2026-12-05-post-1-7-0-followups.md docs/specs/2026-12-04-post-1-7-0-followups.md | wc -l   # 0
+```
+
+0이 아니면 진행하지 않는다 — 메인의 마지막 확인이 끝나지 않은 것이다. 메인의 마지막 확인 답(「전부 확인」)을 이 세션 지시문의 기결정 절로 받았으면 그 답을 두 대장의 해당 행 상태 칸에 `확인 (<날짜>, 마지막 확인)`으로 적어 커밋한 뒤 다시 센다(1.7.0 delegation.md §6). 번복 항목이 있으면 이 task를 하지 않는다(번복 수정 세션 몫).
+
+### 3. 게이트 ③ — SC-5 전부
+
+엔트리포인트 SC-5 전부를 돌린다. 기대: `check OK` · orchestrate **71/71/0**(출력 파일 꼴 · 괄호 블록 종료 상태 0) · 훅 11/11/0 · orchestrate SKILL.md ≤ 17408 · review-loop SKILL.md ≤ 89505(D27로 통과한 경우 ≤ 89705) · `$숫자` 각 0 · 「무변경 OK」(이 시점에 `.claude-plugin`과 `dev-workflow/.claude-plugin`은 아직 무변경) · AI 서명 0. 하나라도 다르면 멈춘다.
+
+### 4. version — 단독 커밋
+
+`dev-workflow/.claude-plugin/plugin.json`의 `"version": "1.7.0"`을 `"version": "1.7.1"`로 바꾼다(그 밖의 필드 무변경).
+
+```bash
+grep -c '"version": "1.7.1"' dev-workflow/.claude-plugin/plugin.json   # 1
+git diff --stat                                                          # plugin.json 1 file · 1 insertion · 1 deletion
+git add dev-workflow/.claude-plugin/plugin.json
+git commit -F - <<'MSG'
+release: 1.7.1 — 위임 운영 규칙의 빈 곳(원격 기준 값 · 알려진 접촉 한 번) · 낡은 문구 정리 · 시험 1건 · review-loop 분량 여유(impl 적대검증 <결과 한 줄>)
+
+- 끝까지 가는 위임의 원격 확인 기준이 「띄울 때 값」에서 「마지막으로 적은 값」으로 바뀐다 — 승인받은 push 직후 · 방식이 「끝까지」로 바뀔 때 · 멈췄다 이어 갈 때 다시 적는다. 새 메인 세션부터 적용된다 — 「원격 기준 값」 줄이 있는 핸드오프 블록(1.7.1 메인이 적은 블록)은 1.7.0 메인으로 이어받지 않는다(기기마다 갱신한 뒤 잇는다).
+- orchestrate의 메모리 커밋 문장에서 저장소 이름이 빠졌다 — 동작은 같다(메모리 폴더가 git 저장소면 커밋한다).
+- review-loop SKILL.md의 문구 정리(뜻 변화 없음) · orchestrate 시험 1건 추가 · README 테스트 줄에 「출력을 파일로 받는다」 한 문장.
+MSG
+```
+
+`<결과 한 줄>`은 impl ledger 종결 행에서 옮긴다(예: `C1 통과` · `R1 approve · finding 0`) — 커밋 전에 실제 값으로 바꾼다. 메시지에 AI 서명 · 트레일러를 넣지 않는다(SC-6). 본문 세 줄은 spec §3j 「릴리스 안내에 적을 것」 1~3 그대로다(AC12).
+
+### 5. spec 단계 줄 · 완료 기록
+
+- spec 머리 「단계」 줄 끝의 현재 단계 서술 뒤에 ` → 9 릴리스 1.7.1(<날짜> · <릴리스 커밋 7자리> · 미push)`를 붙인다.
+- 엔트리포인트 SDD 밖 task 표 09행을 `[x]` + outcome(릴리스 커밋 SHA · 게이트 ①②③ 결과 1줄 · **미push**)으로 바꾼다.
+
+```bash
+git add docs/specs/2026-12-04-post-1-7-0-followups.md docs/plans/2026-12-05-post-1-7-0-followups.md
+git commit -m "docs(spec,plan): 1.7.1 릴리스 기록 — 9 릴리스 단계 줄 · SDD 밖 task-09 완료 (1.7.1 task-09)"
+```
+
+### 6. 보고 — 승인 대기(바깥 일)
+
+push · 머지 · 설치를 **하지 않고** 보고의 「승인 대기(바깥 일)」에 다음을 적는다(위임 세션은 묻지도 하지도 않는다 / 직접 세션이면 사용자에게 묻는다):
+
+1. 이 브랜치 push와 main 머지(공개 저장소 배포).
+2. 각 기기의 설치 갱신 — `/plugin update dev-workflow@claude-dev-workflow` 뒤 세션 재시작(기기마다 사용자 확인).
+3. 갱신 뒤 **메인 세션을 새로 띄운 다음** 위임 일을 잇는다 — 「원격 기준 값」 줄이 있는 블록은 1.7.1 이상 메인만 이어받는다(L9 · 릴리스 안내 1).
+4. 머지 뒤 이 트랙의 워크트리 · 로컬 브랜치 정리(사용자 판정).
+
+## Acceptance Criteria
+
+- 게이트 ①②③ 통과 · `plugin.json` version 1.7.1 단독 커밋(description 무변경 · AC12) · 릴리스 커밋 본문에 릴리스 안내 3줄 · AI 서명 · 트레일러 0.
+- push · 머지 · 설치는 이 task에서 일어나지 않았다(보고의 「승인 대기(바깥 일)」에만 있다).
+
+## Cautions
+
+- **version 외의 파일을 릴리스 커밋에 섞지 마라. 이유: 릴리스 커밋은 설치 사용자가 받는 경계다 — 검토받지 않은 변경이 섞이면 안 된다.**
+- **게이트 ①을 엔트리포인트 전체에 grep하지 마라. 이유: ⑥ — plan ledger 절의 종결 행까지 세어 2가 나온다(1.7.0 task-10이 겪은 일). impl 절로 잘라 센다.**
+- **게이트 ②가 0이 아닌데 넘어가지 마라. 이유: 위임으로 돈 일이 「대신 정한 것」의 확인 없이 릴리스로 넘어가면 안 된다(1.7.0 반목표 5).**
+- **위임 세션이면 push를 묻지도 하지도 마라. 이유: 바깥 일 — 「승인 대기(바깥 일)」로 보고하고 메인 · 사용자가 정한다(D13).**
+- **`plugin.json`의 description을 고치지 마라. 이유: spec §3j — 새 기능이 없어 description은 그대로다.**
