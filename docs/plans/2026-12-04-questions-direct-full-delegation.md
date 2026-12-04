@@ -88,7 +88,7 @@
 
 ```bash
 node --check dev-workflow/skills/orchestrate/scripts/orchestrate.mjs
-node --test tests/orchestrate/orchestrate.test.mjs                 # 67건 전부 통과(폴더 인자 금지)
+node --test tests/orchestrate/orchestrate.test.mjs                 # 70건 전부 통과(폴더 인자 금지) — 릴리스 뒤 정정 (2026-12-05): 67 → 70
 node --test tests/hooks/compact-reread-hook.test.mjs               # 기준선 11건 통과
 grep -cE '\$[0-9]' <고친 SKILL.md · 틀 · 참조 문서>                 # 각 0
 git cat-file -s HEAD:<SKILL.md>                                     # SC-4 상한 이하

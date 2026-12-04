@@ -26,7 +26,7 @@ task-01~09 전부 `[x]` + 8 review-loop(impl) 종결.
 ### 1. 게이트 ① — impl ledger 종결 행
 
 ```bash
-grep -nE '^\*\*종결\(20[0-9]{2}-[0-9]{2}-[0-9]{2}\)\*\*: .*미확인 FIXED 큐 0.*미판정 blocking 0.*(최종 verdict pass|빠른 종료)' docs/plans/2026-12-04-questions-direct-full-delegation.md | wc -l
+sed -n '/^## 적대검증 ledger (impl)/,/^## 확인 대기 대장/p' docs/plans/2026-12-04-questions-direct-full-delegation.md | grep -cE '^\*\*종결\(20[0-9]{2}-[0-9]{2}-[0-9]{2}\)\*\*: .*미확인 FIXED 큐 0.*미판정 blocking 0.*(최종 verdict pass|빠른 종료)'   # 릴리스 뒤 정정 (2026-12-05): impl 절만 센다 — 옛 명령은 plan 절의 종결 행까지 2
 ```
 
 기대 `1`. 0이면 **멈춘다**(impl 루프 미종결). 1이어도 `## 적대검증 ledger (impl)` 절을 눈으로 확인한다.
@@ -43,8 +43,8 @@ grep -nE '^\| .*\| 확인 대기 \|$' docs/plans/2026-12-04-questions-direct-ful
 
 ```bash
 node --check dev-workflow/skills/orchestrate/scripts/orchestrate.mjs && echo "check OK"
-node --test tests/orchestrate/orchestrate.test.mjs 2>&1 | grep -E '^# (tests|pass|fail)'     # 67 / 67 / 0
-node --test tests/hooks/compact-reread-hook.test.mjs 2>&1 | grep -E '^# (tests|pass|fail)'   # 11 / 11 / 0
+node --test tests/orchestrate/orchestrate.test.mjs 2>&1 | grep -E '^(#|ℹ) (tests|pass|fail)'     # 70 / 70 / 0 — 릴리스 뒤 정정 (2026-12-05): 67 → 70 · 결과 줄 패턴(Node 24는 ℹ)
+node --test tests/hooks/compact-reread-hook.test.mjs 2>&1 | grep -E '^(#|ℹ) (tests|pass|fail)'   # 11 / 11 / 0 — 릴리스 뒤 정정 (2026-12-05): 결과 줄 패턴(Node 24는 ℹ)
 git cat-file -s HEAD:dev-workflow/skills/orchestrate/SKILL.md    # ≤ 17408
 git cat-file -s HEAD:dev-workflow/skills/review-loop/SKILL.md    # ≤ 90005
 for f in dev-workflow/skills/orchestrate/SKILL.md dev-workflow/skills/review-loop/SKILL.md dev-workflow/skills/dev-cycle/SKILL.md; do grep -cE '\$[0-9]' "$f"; done   # 각 0
