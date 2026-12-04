@@ -62,7 +62,7 @@
 ### SC-2. 감시 · 생존 CLI 계약 (`node <Base directory>/scripts/orchestrate.mjs …`)
 
 - `watch <핸들> [최대초=580] [--consumed <표지 줄>] [--environment <이름>]` → 첫 줄 = `DONE` · `HANDOFF` · `SETTLED` · `TIMEOUT`(exit 0) 또는 `ERR …`(exit 2). `DONE`/`HANDOFF`의 둘째 줄 = 표지, 그 뒤 화면 끝 70줄. `QUESTION` · `PERMISSION`은 없다.
-- **열린 창**(`inputElements(lines).dialogKind !== null`)인 간격마다: 판정 없음 · 마감 = 지금 + 상한 · `alive()`와 같은 판정 — 0 계속 / 1 · 2 → `TIMEOUT` / 3 → `ERR`(stale) / 오르카 호출 실패 → `ERR`. 간격 = `INTERVAL_MS`(평소와 같음). 열린 창이 있는 동안 `SETTLED` 없음. 창이 없는 화면에서는 `terminal show`를 부르지 않는다(시험이 이 호출 수로 「열린 창으로 읽혔다」를 관측한다).
+- **열린 창**(`inputElements(lines).dialogKind !== null`)인 간격마다: 판정 없음 · 마감 = 지금 + 상한 · 창이 닫힌 것을 처음 본 간격에 마감 = 그때 + 상한(잠든 사이 닫혀도 상한 전체를 새로 센다 — 6단계 R2-F3) · `alive()`와 같은 판정 — 0 계속 / 1 · 2 → `TIMEOUT` / 3 → `ERR`(stale) / 오르카 호출 실패 → `ERR`. 간격 = `INTERVAL_MS`(평소와 같음). 열린 창이 있는 동안 `SETTLED` 없음. 창이 없는 화면에서는 `terminal show`를 부르지 않는다(시험이 이 호출 수로 「열린 창으로 읽혔다」를 관측한다).
 - `alive <핸들> [--environment <이름>]` → exit 0 `ALIVE claude 입력 상태(프롬프트 박스|질문 창|권한 창)` · 1 `EXITED …` · 2 `UNREADABLE …`/`ERR` · 3 `STALE …` — 고아 꼬리표 포함 **무변경**. 내부 반환 = `[code, line]`.
 - `key` 없음 → `ERR usage: orchestrate.mjs <watch|alive> <핸들> …` · exit 2 · 오르카 호출 0회.
 

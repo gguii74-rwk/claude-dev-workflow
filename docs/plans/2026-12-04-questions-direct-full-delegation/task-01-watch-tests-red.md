@@ -318,13 +318,15 @@ test('1.7.0 ⑤ 창이 열린 채 상한(0.1초)을 넘겨도 TIMEOUT이 아니�
 });
 
 test('1.7.0 ⑥ 창이 닫힌 뒤 상한을 새로 센다 — 닫힌 뒤 상한 동안 무변화면 그때 TIMEOUT', () => {
-  // 간격 100ms · 상한 1.5초. 열린 창 구간(질문 20화면)은 상한보다 길다 — 마감을 새로 세지 않으면 창이 닫히자마자 TIMEOUT(닫힌 뒤 read 2회 이하)
-  const r = run('watch', ['term_t', '1.5'], { read: [read(A), ...rep(20, read(Q)), read(A)], wait: [BUSY], show: [SHOW_OK] }, { ORCHESTRATE_INTERVAL_MS: '100' });
+  // 간격 400ms > 상한 0.2초. 첫 화면부터 열린 창 → 생존 확인(show · read) → 400ms 잠든 사이 창이 닫힌다.
+  // 닫힌 것을 본 시점에 상한을 새로 세지 않으면(잠들기 전 밀어 둔 마감은 이미 지났다) 그 자리에서 TIMEOUT — 마지막 생존 확인 뒤 read 2회(alive의 read + 닫힌 화면).
+  // 새로 세면 닫힌 뒤 상한(0.2초) 동안 한 번 더 읽고 TIMEOUT — 3회.
+  const r = run('watch', ['term_t', '0.2'], { read: [read(Q), read(Q), read(A)], wait: [BUSY], show: [SHOW_OK] }, { ORCHESTRATE_INTERVAL_MS: '400' });
   assert.equal(r.first, 'TIMEOUT');
+  assert.equal(showCalls(r), 1);
   const lastShow = r.calls.map((c) => c[1]).lastIndexOf('show');
-  assert.ok(lastShow >= 0, '열린 창 동안 생존 확인이 있어야 한다');
   const readsAfter = r.calls.slice(lastShow + 1).filter((c) => c[1] === 'read').length;
-  assert.ok(readsAfter >= 4, `닫힌 뒤 상한(1.5초) 동안 계속 읽어야 한다 — 마지막 생존 확인 뒤 read ${readsAfter}회`);
+  assert.ok(readsAfter >= 3, `창이 닫힌 것을 본 뒤 상한을 새로 세어 한 번 더 읽어야 한다 — 마지막 생존 확인 뒤 read ${readsAfter}회`);
 });
 
 test('1.7.0 ⑦ 창이 열린 것으로 읽히는데 생존 확인이 0이 아니면 TIMEOUT(미연결 · 셸 프롬프트 복귀) · stale이면 ERR', () => {

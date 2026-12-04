@@ -121,10 +121,12 @@ async function watch(handle, maxSeconds, consumed, env) {
 **바꿀 문구(S6)**
 ````text
 // 열린 창(질문·권한)은 판정을 내지 않는다 — 창이 보이는 동안 상한을 넘겨 기다리고(마감을 「지금 + 상한」으로 민다), 간격마다 alive와 같은 판정으로 생존을 확인한다(1.7.0 §3b · D14)
+// 창이 닫힌 것을 처음 본 그 시점부터 상한을 새로 센다 — 잠든 사이 닫혔으면 밀어 둔 마감은 이미 한 간격만큼 써 버렸다
 // 생존 1(종료)·2(판독 불가) → TIMEOUT(메인은 alive부터) · 3(stale) → ERR · 창이 열린 동안은 SETTLED도 내지 않는다
 async function watch(handle, maxSeconds, consumed, env) {
   const maxMs = maxSeconds * 1000;
   let deadline = Date.now() + maxMs; // 시작 자가 점검부터 상한에 넣는다
+  let wasOpen = false;
   const first = readScreen(env, handle);
   if (first.stale) throw new Fail(`핸들이 stale이다(${STALE_CODE}) — alive로 확인하라`);
   idle(env, handle); // 자가 점검 — idle 플래그 존재 확인
@@ -140,8 +142,15 @@ async function watch(handle, maxSeconds, consumed, env) {
       const [code] = alive(handle, env);
       if (code === 3) throw new Fail(`핸들이 stale이다(${STALE_CODE}) — alive로 확인하라`);
       if (code !== 0) return emit('TIMEOUT', lines);
-      deadline = Date.now() + maxMs; // 창이 닫히면 그 시점부터 상한을 새로 센다
-    } else if (Date.now() >= deadline) break;
+      deadline = Date.now() + maxMs; // 창이 보이는 동안 마감을 민다
+      wasOpen = true;
+    } else {
+      if (wasOpen) {
+        deadline = Date.now() + maxMs; // 창이 닫힌 것을 본 이 시점부터 상한을 새로 센다
+        wasOpen = false;
+      }
+      if (Date.now() >= deadline) break;
+    }
     // 열린 창 동안의 간격 = 평소 간격(더 짧게 하지 않는다)
     await sleep(open ? INTERVAL_MS : Math.min(INTERVAL_MS, Math.max(0, deadline - Date.now())));
     const r = readScreen(env, handle);
@@ -272,7 +281,8 @@ node --check "$F" && echo "문법 OK"
 grep -cE "KEYS|KEY_GAP_MS|function key|opts\.keys|a\.keys|'key'|SENT " "$F"     # 0
 grep -cE "verdict: dialogKind|'QUESTION'\)|'PERMISSION'\)" "$F"                # 0 (bottomDialog의 kind 값 'QUESTION'·'PERMISSION' 대입은 남는다 — 화면 종류 판독)
 grep -c "emit('SETTLED'" "$F"                                                   # 1
-grep -c 'deadline = Date.now() + maxMs' "$F"                                    # 2 (let 선언 줄 + 창이 보일 때 마감을 미는 줄)
+grep -c 'deadline = Date.now() + maxMs' "$F"                                    # 3 (let 선언 줄 + 창이 보일 때 마감을 미는 줄 + 창이 닫힌 것을 본 때 다시 세는 줄)
+grep -c 'wasOpen' "$F"                                                          # 4 (선언 · 열림 기록 · 닫힘 검사 · 해제)
 node "$F" key term_k enter; echo "exit=$?"                                      # ERR usage: orchestrate.mjs <watch|alive> <핸들> … · exit=2 (오르카를 부르지 않는다)
 ```
 
