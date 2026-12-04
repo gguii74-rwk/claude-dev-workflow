@@ -119,7 +119,7 @@ git log --format=%B 1b06f50..HEAD | grep -ciE 'co-authored|generated with|claude
 | 05 | README 3종 — 이유 문장 · 게이트 꼴 한 문장(④ · ⑦) | [x] | [task-05](2026-12-05-post-1-7-0-followups/task-05-readme.md) | — | `b41464c` 세 파일 각 215 · 305행만(K · N · J 블록 적용본 = 커밋 파일) · 안전장치 서술 · 세 시험 명령 무변경 · 세 언어 같은 뜻 · 검토 통과 |
 | 06 | review-loop SKILL.md 19자리 줄이기(⑧) | [x] | [task-06](2026-12-05-post-1-7-0-followups/task-06-review-loop-trim.md) | — | `50a6f61` 19건 전부 적용(A1~A10 · B1~B9 — 적용본 = 커밋 파일) · 되돌린 건 없음 · 실제 LF 크기 89,437B(≤ 89,505 — D27 불필요) · 보호 문자열 · 절 이름 · 코드 블록 · 머리말 무변경 · SDD 검토 건별 뜻 보존 19/19(B6 약한 후보도 보존) |
 | 07 | 1.7.0 plan 낡은 기대값 세 군데(⑥) | [x] | [task-07](2026-12-05-post-1-7-0-followups/task-07-old-plan-gate-fix.md) | 01 | `8282d47` 엔트리포인트 91행 · task-10 29 · 46 · 47행만(67 → 70 · `^(#\|ℹ)` · 게이트 ①은 impl 절만 = 1) · 「릴리스 뒤 정정 (2026-12-05)」 4곳 · 1.7.0 spec diff 0 · 검토 통과 |
-| 08 | 교차 검증 AC1~AC11 · AC13 | [ ] | [task-08](2026-12-05-post-1-7-0-followups/task-08-cross-check.md) | 01~07 | |
+| 08 | 교차 검증 AC1~AC11 · AC13 | [x] | [task-08](2026-12-05-post-1-7-0-followups/task-08-cross-check.md) | 01~07 | 커밋 없음 — Step 1~9 통과 · 어긋남 0(HEAD `dd42bc5`) · Step 8 적용본 대조 「일치」(되돌린 건 없음) · 공개 저장소 패턴 0 · 디스패처가 SC-5 재실행으로 확인(71/71 · 11/11 · 17,401B · 89,437B) |
 
 **구현 순서** = 표 번호 순서로 디스패치한다(02~06은 서로 독립 — 같은 체크아웃에서는 차례로).
 
