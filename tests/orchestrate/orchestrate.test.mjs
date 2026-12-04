@@ -541,10 +541,11 @@ test('1.7.0 ⑧ 창이 닫히고 본문 마지막 줄이 표지면 DONE/HANDOFF'
 
 test('1.7.0 impl R1-F2 창이 열렸다 닫혀 같은 본문으로 돌아오면 --consumed 표지는 여전히 소비된 것(DONE/HANDOFF 아님)', () => {
   // 열린 창 화면은 본문 전체라 해시가 바뀐다 — 그 변화로 소비를 풀면 메인이 이미 처리한 종료를 다시 받는다
-  const d = run('watch', ['term_t', '0.3', '--consumed', DONE_LINE], { read: [read(D), read(Q), read(Q), read(D)], wait: [IDLE], show: [SHOW_OK] });
+  // 첫 화면이 창 없는 화면이라 상한은 시작 자가 점검부터 센다 — 전체 시험 부하에서도 창을 보기 전에 끝나지 않게 넉넉히(2초)
+  const d = run('watch', ['term_t', '2', '--consumed', DONE_LINE], { read: [read(D), read(Q), read(Q), read(D)], wait: [IDLE], show: [SHOW_OK] });
   assert.equal(d.first, 'TIMEOUT');
   assert.ok(showCalls(d) >= 1, '창이 열린 것으로 읽혀야 한다');
-  const h = run('watch', ['term_t', '0.3', '--consumed', '[TRACK-HANDOFF .remember/loop-x-spec.md]'], { read: [read(H), read(P), read(H)], wait: [IDLE], show: [SHOW_OK] });
+  const h = run('watch', ['term_t', '2', '--consumed', '[TRACK-HANDOFF .remember/loop-x-spec.md]'], { read: [read(H), read(P), read(H)], wait: [IDLE], show: [SHOW_OK] });
   assert.equal(h.first, 'TIMEOUT');
   assert.ok(showCalls(h) >= 1, '창이 열린 것으로 읽혀야 한다');
 });
