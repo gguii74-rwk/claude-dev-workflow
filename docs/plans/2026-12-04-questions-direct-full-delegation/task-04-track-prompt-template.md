@@ -56,7 +56,7 @@ Write 도구로 `dev-workflow/skills/orchestrate/templates/track-prompt.md`의 �
 {{완료 증거 — 관찰 가능한 증거: 검증 명령과 기대값 · 산출물 경로 · 종료 표지}}
 
 ## 5. review-loop 인자 (review-loop 단계만)
-`/review-loop --phase {{spec|plan|impl}} --security {{yes|no}} --auto-rounds {{n}} --base {{SHA}}` — 보안 판정은 메인이 사용자에게 확인한 값이다(출처 「호출자 지정」으로 기록).
+`/review-loop --phase {{spec|plan|impl}} --security {{yes|no}} --auto-rounds {{n}} --base {{SHA}}{{ --max n — 프로젝트 규약이 기본값(5)과 다른 적대 상한을 정했을 때만, 아니면 지운다}}` — 보안 판정은 메인이 사용자에게 확인한 값이다(출처 「호출자 지정」으로 기록).
 
 ## 6. 사실 확인
 이 프롬프트의 사실(HEAD·push 여부·경로·설치 버전)은 메인이 git·파일에서 확인해 썼다. 네가 확인한 git·파일과 다르면 git을 믿고, 다르다는 사실을 보고에 적어라.
@@ -104,6 +104,7 @@ sed -n '/^## 위임 규칙/{n;p;}' "$F" | grep -c 'printenv DEV_WORKFLOW_MODE'  
 grep -cF '마지막 확인은 메인이 한다** — 네가 대신 정한 것은' "$F"                # 1 (끝 확인 줄 ①)
 grep -cF '끝내기 전에 네가 대신 정한 것을 이 터미널에서 사용자에게 직접 확인받는다' "$F"   # 1 (끝 확인 줄 ②)
 grep -cF '중계하지도 대신 입력하지도 않는다' "$F"                               # 1 (직접 문구)
+grep -cF -- '{{ --max n — 프로젝트 규약이' "$F"                                  # 1 (5절 — 프로젝트 규약의 --max를 나르는 빈칸 · D67)
 grep -cE '\$[0-9]' "$F"                                                          # 0
 ```
 

@@ -22,11 +22,22 @@
 ### 1. 전제 확인
 
 ```bash
-# 관찰 기기에서 — 설치본 버전
-cat ~/.claude/plugins/cache/claude-dev-workflow/dev-workflow/*/.claude-plugin/plugin.json 2>/dev/null | grep '"version"'   # "1.7.0" 이 있다
+# 관찰 기기에서 — 관찰할 저장소의 메인 체크아웃 · 트랙 워크트리 각각에서 돌린다.
+# 캐시 디렉터리를 훑지 않는다 — 갱신 뒤에도 구버전 디렉터리가 남는다(doctor). 활성 설치 = installed_plugins.json에서 그 경로에 적용되는 엔트리(project·local의 projectPath 일치 > user > managed).
+P="${CLAUDE_CODE_PLUGIN_CACHE_DIR:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins}"
+node -e 'const fs=require("fs"),p=require("path"),[dir,cwd]=process.argv.slice(1);
+const d=JSON.parse(fs.readFileSync(p.join(dir,"installed_plugins.json"),"utf8"));
+const r=e=>e.projectPath===cwd?0:e.scope==="user"?1:e.scope==="managed"?2:9;
+const es=((d.plugins||{})["dev-workflow@claude-dev-workflow"]||[]);
+for(const e of es)console.log(e.scope,e.projectPath||"-",e.version,e.installPath);
+const a=es.filter(e=>r(e)<9).sort((x,y)=>r(x)-r(y))[0];
+if(!a){console.log("ACTIVE 없음");process.exit(1)}
+const v=JSON.parse(fs.readFileSync(p.join(a.installPath,".claude-plugin","plugin.json"),"utf8")).version;
+console.log("ACTIVE",a.scope,a.version,"plugin.json",v)' "$P" "$PWD"
+# 기대: 마지막 줄 = ACTIVE <스코프> 1.7.0 plugin.json 1.7.0 (두 경로 모두)
 ```
 
-메인 세션이 1.7.0 설치 뒤에 새로 띄운 세션인지 확인한다(그 전 세션이면 새로 띄운다 — spec §3f 섞인 버전). 관찰은 사용자가 고른 실제 트랙(다른 저장소의 일이어도 된다)에서 한다 — 그 저장소 이름과 내용은 이 공개 저장소에 적지 않는다(AC12).
+두 경로 모두 마지막 줄이 `1.7.0 plugin.json 1.7.0`이 아니면(project·local 엔트리가 구버전으로 남은 경우 포함) 관찰을 시작하지 않는다 — 그 스코프의 갱신은 바깥 일이라 사용자에게 알린다. 메인 세션이 1.7.0 설치 뒤에 새로 띄운 세션인지, 관찰할 트랙 세션도 그 뒤에 띄운 것인지 확인한다(그 전 세션이면 새로 띄운다 — 세션은 시작 때 설치본을 읽는다 · spec §3f 섞인 버전). 기록의 「관찰 기기」 줄에 이 확인 결과(활성 스코프 · 판)를 적는다. 관찰은 사용자가 고른 실제 트랙(다른 저장소의 일이어도 된다)에서 한다 — 그 저장소 이름과 내용은 이 공개 저장소에 적지 않는다(AC12).
 
 ### 2. 관찰 ① — 직접 트랙의 질문에 메인이 끼어들지 않는다
 
@@ -68,7 +79,7 @@ spec 말미 `## 확인 대기 대장` 앞에 아래 형식으로 넣는다(관�
 ```markdown
 ## AC13 실측 기록 (1.7.0)
 
-- 관찰 기기 · Claude Code 판 · 오르카 판: <기기 종류(맥 · 리눅스 등 — 주소 없이)> · <판> · <판>
+- 관찰 기기 · Claude Code 판 · 오르카 판 · 활성 dev-workflow 설치: <기기 종류(맥 · 리눅스 등 — 주소 없이)> · <판> · <판> · <스코프 · 1.7.0(메인 체크아웃 · 워크트리)>
 - **① 직접 트랙의 질문** (<날짜>): 메인이 깨어남 <예/아니오> · 메인이 보냄 <예/아니오> · 답 뒤 판정 <판정> · 창이 열린 최장 <분>분 · 10분 초과 동안 감시 <살아 있음/D47 처리>
 - **② 위임을 끝까지** (<날짜>): 단계 사이 물음 <단계별> · 마지막 확인 <횟수>회 · 대신 정한 것 <n>건 중 뒤집고 싶은 것 <k>건 · 중간에 물은 것 <횟수>회 · 멈춤 <횟수>회 · 승인 없는 바깥 일 <예/아니오>
 - **M1** <값> · **M2** <값> · **M3** <값>

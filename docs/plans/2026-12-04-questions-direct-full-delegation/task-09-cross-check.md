@@ -47,6 +47,7 @@ for s in '**메인은 고르지 않는다**' '중계하지도 대신 입력하�
   grep -qF -- "$s" "$F" && echo "있음 $s" || echo "없음 $s"
 done
 grep -cF '답을 트랙에 전달한다' "$F"                                                   # 0
+grep -cF '(프로젝트 규약이 `--max`를 정했으면 그것도)' "$F"                              # 1 (D67 — 프로젝트 규약의 적대 상한을 나른다)
 diff <(git show ec84ac0:"$F" | sed -n '/^## 시작 자가 점검/,/^## 역할 규칙/p') <(sed -n '/^## 시작 자가 점검/,/^## 역할 규칙/p' "$F") && echo "자가 점검 무변경"
 node dev-workflow/skills/orchestrate/scripts/orchestrate.mjs key term_k enter; echo "exit=$?"   # ERR usage: … <watch|alive> … · exit=2
 grep -cE "KEYS|KEY_GAP_MS|function key|opts\.keys" dev-workflow/skills/orchestrate/scripts/orchestrate.mjs   # 0
@@ -68,6 +69,7 @@ for s in '[위험군]' '[위임 중 질문]' '[위임 멈춤]' '추천 자동 �
 done
 sed -n '/^## 위임 규칙/{n;p;}' "$TP" | grep -c 'printenv DEV_WORKFLOW_MODE'              # 1 (AC2 — 절의 첫 줄 = 판독)
 grep -c '대리 채택' "$TP"                                                                # 0
+grep -cF -- '{{ --max n — 프로젝트 규약이' "$TP"                                          # 1 (5절 — D67의 --max 빈칸)
 for h in '## 질문 쓰는 법 (고정)' '## 결정 기록 (고정)' '## 위임 규칙 (고정 — 위임 트랙)'; do grep -qF -- "$h" "$TP" && echo "있음 $h" || echo "없음 $h"; done
 grep -cF '마지막 확인은 메인이 한다** — 네가 대신 정한 것은' "$TP"                         # 1 (끝 확인 줄 ①)
 grep -cF '끝내기 전에 네가 대신 정한 것을 이 터미널에서 사용자에게 직접 확인받는다' "$TP"   # 1 (끝 확인 줄 ②)
