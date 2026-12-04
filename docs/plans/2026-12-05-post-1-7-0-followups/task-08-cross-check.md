@@ -34,7 +34,7 @@ git diff --name-only 1b06f50..HEAD | sort
 #   docs/plans/2026-12-04-questions-direct-full-delegation.md
 #   docs/plans/2026-12-04-questions-direct-full-delegation/task-10-release-1-7-0.md
 #   docs/plans/2026-12-05-post-1-7-0-followups.md (6 · 7단계 ledger · 완료 기록)
-#   docs/plans/2026-12-05-post-1-7-0-followups/… (6단계가 고쳤으면)
+#   docs/plans/2026-12-05-post-1-7-0-followups/task-01~09 (5 plan 작성 커밋에서 더한 파일이라 1b06f50 기준으로는 늘 나온다 — 6단계가 고쳤는지와 무관)
 #   docs/specs/2026-12-04-post-1-7-0-followups.md (단계 줄 · 6단계 기록)
 #   tests/orchestrate/orchestrate.test.mjs
 git diff --exit-code 1b06f50 -- dev-workflow/skills/orchestrate/scripts/orchestrate.mjs dev-workflow/skills/dev-cycle/SKILL.md docs/specs/2026-12-03-questions-direct-full-delegation.md tests/hooks .claude-plugin dev-workflow/.claude-plugin && echo "무변경 OK"
@@ -61,7 +61,7 @@ grep -c '"impl의 phase 산출물 문서 = plan 엔트리포인트"' dev-workflo
 ```bash
 f=dev-workflow/skills/orchestrate/references/delegation.md
 grep -cx '## 원격 기준 값' "$f"                                       # 1
-for s in '(orchestrate 1.7.1)' 'git ls-remote <원격> refs/heads/<브랜치>' '다른 ref 이름이 섞여 나오면 읽기 실패' '블록에 적힌 맨 끝 값' '「값 · 적은 때 · 까닭(첫 단계 · 승인 push · 방식 전환 · 멈춤 뒤 이어 감)」' '방식과 무관하게' '1줄 알리고 적는다' '멈춤 보고에 실어 사용자가 본 값' '보고에 지금 원격 값을 싣고' '「§2 검증 다시 — <단계> · <멈출 때 검증한 HEAD>」' '멈춘 단계의 §2 검증을 처음부터 다시 한다' '트랙 터미널이 열려 있든 닫혔든' '재검증하지 않고 §4대로 보고하고 멈춘다' '「기준 없음(읽기 실패 · <때>)」' '명령이 성공하고 출력이 그 ref 한 줄이면 그 커밋, 비면 값 「없음」' '맨 끝 값이 기준으로 남아' '「보고한 원격 값(값 · 보고한 때)」' '§8의 1회 확인으로 갈음하지 않는다' '처음 적을 때는 같은 갱신에서' '「기준 없음(옛 블록에 값 없음 · <때>)」' '유효한 옛 기준이라 그대로 옮긴다' '1.7.1 이상 메인만' 'pushurl' '원격 기준 값(값 · 적은 때 · 까닭 — 내력' '위임 구간의 첫 단계를 띄울 때에만' '「단계마다 멈춤」은 원격 확인을 하지 않는다' '원격 확인은 하지 않는다'; do
+for s in '(orchestrate 1.7.1)' 'git ls-remote <원격> refs/heads/<브랜치>' '다른 ref 이름이 섞여 나오면 읽기 실패' '블록에 적힌 맨 끝 값' '「값 · 적은 때 · 까닭(첫 단계 · 승인 push · 방식 전환 · 멈춤 뒤 이어 감)」' '방식과 무관하게' '1줄 알리고 적는다' '멈춤 보고에 실어 사용자가 본 값' '보고에 지금 원격 값을 싣고' '「§2 검증 다시 — <단계> · <멈출 때 검증한 HEAD>」' '멈춘 단계의 §2 검증을 처음부터 다시 한다' '트랙 터미널이 열려 있든 닫혔든' '재검증하지 않고 §4대로 보고하고 멈춘다' '「기준 없음(읽기 실패 · <때>)」' '명령이 성공하고 출력이 그 ref 한 줄이면 그 커밋, 비면 값 「없음」' '맨 끝 값이 기준으로 남아' '「보고한 원격 값(값 · 보고한 때)」' '§8의 1회 확인으로 갈음하지 않는다' '처음 적을 때는 같은 갱신에서' '「기준 없음(옛 블록에 값 없음 · <때>)」' '유효한 옛 기준이라 그대로 옮긴다' '1.7.1 이상 메인만' 'pushurl' '원격 기준 값(값 · 적은 때 · 까닭 — 내력' '위임 구간의 첫 단계를 띄울 때에만' '이 문단의 나머지(다음 액션 · 터미널 판독 · HEAD 대조)보다 먼저' '「단계마다 멈춤」은 원격 확인을 하지 않는다' '원격 확인은 하지 않는다'; do
   printf '%s\t%s\n' "$(grep -cF -- "$s" "$f")" "$s"
 done   # 모두 1 이상
 grep -c 'ls-remote --heads' "$f"; grep -c '1에서 적은 값' "$f"; grep -c 'orchestrate 1.7.0' "$f"   # 0 · 0 · 0
@@ -123,9 +123,10 @@ sed -n '/^## 적대검증 ledger (impl)/,/^## 확인 대기 대장/p' "$E" | gre
 
 ```bash
 f=dev-workflow/skills/review-loop/SKILL.md
-git cat-file -s HEAD:"$f"                                                      # ≤ 89505 (기대 89437)
+git cat-file -s HEAD:"$f"                                                      # ≤ 89505 (기대 89437) — task-06 outcome에 D27 까닭(못 줄인 건)이 적혀 있으면 ≤ 89705
 git diff -U0 1b06f50 -- "$f" | grep -E '^@@' | sed -E 's/^@@ -([0-9]+).*/\1/' | tr '\n' ' '; echo
-# 기대: 101 123 137 143 145 179 193 231 264 318 331 344 381 402 405 430 475 495 (19자리 — 318·319는 한 덩어리)
+# 기대: 아래 19자리(318·319는 한 덩어리)의 부분집합 — 101 123 137 143 145 179 193 231 264 318 331 344 381 402 405 430 475 495
+# 빠진 자리가 있으면 task-06 outcome에 적힌 「못 줄인 건 · 되돌린 건」과 같아야 한다(D27 · D28 — 빼기만 한다). 목록 밖의 자리가 나오면 어긋남이다
 grep -cE '\((1\.1\.0|1\.2\.0|1\.7\.0)\)' "$f"                                  # 1 (절 이름)
 for s in '[위험군]' '[위임 중 질문]' '[위임 멈춤]' '추천 자동 채택(위임)' '확인 대기' '마지막 확인은 메인이 한다' '사용자 기결정' '되돌릴 수 없는 일' '인증·인가·비밀값의 경계' '저장된 데이터의 손상·유실' '동작을 바꾸거나 새로 만든다' '애매하면 묻는다' '승인 대기(바깥 일)' '종료 표지 전에' '압축 뒤 이어가기' '1.0.6' '1.6.0'; do
   a=$(git show 1b06f50:"$f" | grep -oF -- "$s" | wc -l | tr -d ' '); b=$(grep -oF -- "$s" "$f" | wc -l | tr -d ' ')
@@ -156,6 +157,7 @@ git commit -am "fix(<대상>): 교차 검증 어긋남 정정 — <무엇을 · 
 ## Acceptance Criteria
 
 - Step 1~9 전부 기대값 · SC-5 게이트 통과 · 어긋남 0(또는 정정 1커밋 뒤 0).
+- task-06 outcome에 기록된 「못 줄인 건 · 되돌린 건」(D27 · D28)은 어긋남이 아니다 — 그 건을 다시 넣지 않는다.
 
 ## Cautions
 

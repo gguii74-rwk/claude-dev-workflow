@@ -239,7 +239,7 @@ ESCALATE로 닫는 데 집중한다.
 
 ```bash
 f=dev-workflow/skills/review-loop/SKILL.md
-wc -c < "$f"                                                    # 89437 (≤ 89505)
+tr -d '\r' < "$f" | wc -c                                     # 89437 (≤ 89505 — LF 기준 = 커밋될 blob 크기 · 1.7.0 D46)
 grep -cE '\((1\.1\.0|1\.2\.0|1\.7\.0)\)' "$f"                   # 1 (절 이름 147행만)
 grep -n '^## 위임 모드 — .*(1\.7\.0)$' "$f" | wc -l             # 1
 git diff -U0 -- "$f" | grep -vE '^(---|\+\+\+) ' | grep -cE '^-'   # 19 (바뀐 · 지운 줄)

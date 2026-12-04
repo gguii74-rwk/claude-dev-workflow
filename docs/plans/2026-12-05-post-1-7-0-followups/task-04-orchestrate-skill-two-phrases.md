@@ -55,7 +55,7 @@ O2의 뜻 = 「메모리를 고쳤으면 그 폴더가 git 저장소일 때 커�
 
 ```bash
 f=dev-workflow/skills/orchestrate/SKILL.md
-wc -c < "$f"                                                  # 17401 (≤ 17408)
+tr -d '\r' < "$f" | wc -c                                   # 17401 (≤ 17408 — LF 기준 = 커밋될 blob 크기 · 1.7.0 D46)
 grep -c '누를 사람이 없' "$f"                                    # 0  (AC4)
 grep -c '자리 비운 사용자를 권한 창마다 기다리지 않게' "$f"           # 1
 grep -rn 'claude-memories' dev-workflow | wc -l               # 0  (AC9)
@@ -67,7 +67,7 @@ git diff -U0 -- "$f" | grep -vE '^(---|\+\+\+) ' | grep -cE '^\+'  # 2
 git diff --word-diff=porcelain -- "$f" | grep -E '^[-+][^-+]' # 두 구절의 옛 · 새 조각만 나온다(눈 확인)
 ```
 
-`wc -c`가 17,408을 넘으면 커밋하지 말고 멈춰 디스패처에게 돌려보낸다(D33 — 다른 문장을 줄여 맞추지 않는다 · 디스패처가 사용자에게 묻는다).
+LF 기준 크기가 17,408을 넘으면 커밋하지 말고 멈춰 디스패처에게 돌려보낸다(D33 — 다른 문장을 줄여 맞추지 않는다 · 디스패처가 사용자에게 묻는다).
 
 ### Step 4 — 게이트 · 커밋
 
