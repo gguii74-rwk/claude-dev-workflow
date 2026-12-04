@@ -244,7 +244,7 @@ grep -cE '\((1\.1\.0|1\.2\.0|1\.7\.0)\)' "$f"                   # 1 (절 이름 
 grep -n '^## 위임 모드 — .*(1\.7\.0)$' "$f" | wc -l             # 1
 git diff -U0 -- "$f" | grep -vE '^(---|\+\+\+) ' | grep -cE '^-'   # 19 (바뀐 · 지운 줄)
 git diff -U0 -- "$f" | grep -vE '^(---|\+\+\+) ' | grep -cE '^\+'  # 18 (B9는 더한 줄 없음)
-git diff -U0 -- "$f" | grep -E '^@@' | sed -E 's/^@@ -([0-9]+).*/\1/' | tr '\n' ' '; echo   # 101 123 137 143 145 179 193 231 264 318 331 344 381 402 405 430 475 495 (318·319는 한 덩어리)
+git diff -U0 -- "$f" | awk '/^@@/{split($2,a,","); s=substr(a[1],2)+0; n=(2 in a)?a[2]+0:1; for(i=0;i<n;i++) printf "%d ", s+i} END{print ""}'   # 바뀐 원본 행: 101 123 137 143 145 179 193 231 264 318 319 331 344 381 402 405 430 475 495 (19행 — 되돌린 건의 행은 빠진다)
 for s in '[위험군]' '[위임 중 질문]' '[위임 멈춤]' '추천 자동 채택(위임)' '확인 대기' '마지막 확인은 메인이 한다' '사용자 기결정' '되돌릴 수 없는 일' '인증·인가·비밀값의 경계' '저장된 데이터의 손상·유실' '동작을 바꾸거나 새로 만든다' '애매하면 묻는다' '승인 대기(바깥 일)' '종료 표지 전에' '압축 뒤 이어가기' '1.0.6' '1.6.0'; do
   printf '%s\t%s\n' "$(grep -oF -- "$s" "$f" | wc -l | tr -d ' ')" "$s"
 done | diff "$P/protect-before.tsv" - && echo "보호 문자열 출현 수 무변경"
@@ -260,7 +260,7 @@ grep -cE '\$[0-9]' "$f"                                         # 0
 
 ### Step 4 — 게이트 · 커밋
 
-먼저 `git add dev-workflow/skills/review-loop/SKILL.md`로 스테이징한 뒤 엔트리포인트 SC-5 전부(분량 줄은 스테이징한 blob을 잰다 — 기대 ≤ 89505 · D27로 통과한 경우 ≤ 89705). 커밋 뒤 `git cat-file -s HEAD:dev-workflow/skills/review-loop/SKILL.md`로 같은 값을 다시 확인한다.
+먼저 `git add dev-workflow/skills/review-loop/SKILL.md`로 스테이징한 뒤 엔트리포인트 SC-5 전부(분량 줄은 스테이징한 blob을 잰다 — 기대 ≤ 89505 · D27로 통과한 경우 ≤ 89705 — 커밋 전에는 아직 outcome이 없으므로 D27 상한의 근거는 이 task의 구현 보고에 적은 「되돌린 건 · 까닭」이다). 커밋 뒤 `git cat-file -s HEAD:dev-workflow/skills/review-loop/SKILL.md`로 같은 값을 다시 확인한다.
 
 ```bash
 git commit -m "docs(review-loop): 판 표기 꼬리표 10건 · 같은 말이 다른 자리에 남는 덧말·가리킴 9건을 줄여 90,003 → 89,437B(여유 568B) — 규칙 · 보호 문자열 · 절 이름 · 머리말 · 코드 블록 무변경 (1.7.1 task-06)"

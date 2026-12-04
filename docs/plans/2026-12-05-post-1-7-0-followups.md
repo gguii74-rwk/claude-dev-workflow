@@ -92,7 +92,7 @@ node --check dev-workflow/skills/orchestrate/scripts/orchestrate.mjs && echo "ch
   echo "출력 파일: $OUT/hook.out · exit=$rc"; exit $rc )
 
 git cat-file -s :dev-workflow/skills/orchestrate/SKILL.md        # ≤ 17408 (스테이징한 blob — 커밋 전에는 그 파일을 `git add`한 뒤 · 커밋 뒤에는 HEAD와 같다)
-git cat-file -s :dev-workflow/skills/review-loop/SKILL.md        # ≤ 89505 (task-06 전에는 90003 · D27로 통과해 task-06 outcome에 못 줄인 건과 까닭이 있으면 ≤ 89705)
+git cat-file -s :dev-workflow/skills/review-loop/SKILL.md        # ≤ 89505 (task-06 전에는 90003 · D27로 통과한 경우 ≤ 89705 — 그 근거는 task-06 커밋 전에는 그 구현 보고의 「되돌린 건 · 까닭」, 완료 뒤에는 task-06 outcome)
 for f in dev-workflow/skills/orchestrate/SKILL.md dev-workflow/skills/review-loop/SKILL.md; do grep -cE '\$[0-9]' "$f"; done   # 각 0
 git diff --exit-code 1b06f50 -- dev-workflow/skills/orchestrate/scripts/orchestrate.mjs dev-workflow/skills/dev-cycle/SKILL.md docs/specs/2026-12-03-questions-direct-full-delegation.md tests/hooks .claude-plugin && echo "무변경 OK"
 git log --format=%B 1b06f50..HEAD | grep -ciE 'co-authored|generated with|claude-session|claude code'   # 0

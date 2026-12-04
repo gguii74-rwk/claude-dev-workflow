@@ -33,7 +33,7 @@ git log --format='%H %s' -E --grep='^release: 1\.7\.1 ' 28f5d2a..HEAD
 ```
 
 - **0줄 = 새 릴리스 경로**: Step 1~6을 차례로 한다.
-- **1줄 = 재개 경로**: 그 커밋을 검증한다 — `git show --stat --format= <그 SHA>`가 `dev-workflow/.claude-plugin/plugin.json` 1 file · 1 insertion · 1 deletion뿐이고, `git show --format= <그 SHA> | grep -E '^[-+][^-+]'`가 `-  "version": "1.7.0",` · `+  "version": "1.7.1",` 두 줄뿐이며, 본문(`git show -s --format=%B <그 SHA>`)에 Step 4의 안내 3줄이 있다. 맞으면 게이트 ① · ② · ③(③의 매니페스트 무변경 줄은 빼고 — 그 커밋이 바꾼 것이다)을 다시 통과시킨 뒤 Step 4를 건너뛰고 그 SHA로 Step 5부터 잇는다.
+- **1줄 = 재개 경로**: 그 커밋을 검증한다 — `git show --stat --format= <그 SHA>`가 `dev-workflow/.claude-plugin/plugin.json` 1 file · 1 insertion · 1 deletion뿐이고, `git show --format= <그 SHA> | grep -E '^[-+][^-+]'`가 `-  "version": "1.7.0",` · `+  "version": "1.7.1",` 두 줄뿐이며, 본문(`git show -s --format=%B <그 SHA>`)에 Step 4의 안내 3줄이 있다. 그리고 **지금 상태가 그 릴리스를 담고 있다** — `git merge-base --is-ancestor <그 SHA> HEAD`가 성공 · `git log --format=%H <그 SHA>..HEAD -- dev-workflow/.claude-plugin`이 빈 출력(그 뒤에 매니페스트를 바꾼 커밋 — 되돌림 포함 — 이 없다) · `git diff --exit-code HEAD -- dev-workflow/.claude-plugin`와 `git diff --cached --exit-code -- dev-workflow/.claude-plugin`가 성공(작업 트리 · 인덱스에도 변경 없음) · `grep -c '"version": "1.7.1"' dev-workflow/.claude-plugin/plugin.json` = 1. 다 맞으면 게이트 ① · ② · ③(③의 매니페스트 무변경 줄은 빼고 — 그 커밋이 바꾼 것이다)을 다시 통과시킨 뒤 Step 4를 건너뛰고 그 SHA로 Step 5부터 잇는다.
 - **2줄 이상이거나 검증이 어긋나면** 멈추고 보고한다(새 릴리스 커밋을 만들지 않는다).
 
 ### 1. 게이트 ① — impl ledger 종결 행 (impl 절 안에서만 센다)
