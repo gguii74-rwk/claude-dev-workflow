@@ -116,7 +116,7 @@ Windows에서는 `tests/orchestrate`를 돌리지 않는다(가짜 `orca`가 실
 | 05 | 메인 위임 절차 참조 문서 신설 | [x] | [task-05](2026-12-04-questions-direct-full-delegation/task-05-delegation-reference.md) | — | `c4f5e8e` + 검토 수정 `0888eb8` — 9,588B(가조립과 같음) → §7 조용함 괄호를 「멈춤 때만 — 1의 알림 · 4의 경우 · SKILL.md 절차가 보고·멈춤을 정한 자리」로 넓힘(대장 13행 · spec §3c-3 7 문구와 다름) → 9,657B · AC7 8항목 · 재검토 승인 |
 | 06 | orchestrate SKILL.md | [x] | [task-06](2026-12-04-questions-direct-full-delegation/task-06-orchestrate-skill-md.md) | 05 | `2bff61a` — O1~O13 그대로 · 17,328 → 17,154B(가조립과 같음 · 여유 254B) · 시작 자가 점검 `ec84ac0`과 diff 0 · 「수동」은 ② 「수동 감시」 1곳 · 67/67 · 검토 승인(Minor 3) |
 | 07 | dev-cycle 세션 모드 · 결정 기록 | [x] | [task-07](2026-12-04-questions-direct-full-delegation/task-07-dev-cycle.md) | — | `ac132de` — C1~C3 그대로 · 16,444 → 17,003B(가조립과 같음) · 폴백 신호 ② `ec84ac0`과 diff 0 · 「대행」·「수동」 0 · 검토 승인(Minor 2) |
-| 08 | README 3종 | [ ] | [task-08](2026-12-04-questions-direct-full-delegation/task-08-readme.md) | 05 | |
+| 08 | README 3종 | [x] | [task-08](2026-12-04-questions-direct-full-delegation/task-08-readme.md) | 05 | `d2690e6` — K·N·J 각 11쌍 그대로 · 세 파일 307행 유지 · AC10 3개 언어 · 병기 1곳씩 · 커밋 꼬리는 SC-7대로 `1.7.0 task-08`(brief 예시 `(task-08)`과 다름) · 검토 승인(Minor 2) |
 | 09 | 교차 검증 AC1~AC15 | [ ] | [task-09](2026-12-04-questions-direct-full-delegation/task-09-cross-check.md) | 01~08 | |
 
 **구현 순서** = 표 번호 순서로 디스패치한다(03 · 05 · 07은 서로 독립 — 같은 체크아웃에서는 차례로).
