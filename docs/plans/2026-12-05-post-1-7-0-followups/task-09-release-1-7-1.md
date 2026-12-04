@@ -17,11 +17,24 @@
 
 ## Deps
 
-task-01~08 전부 `[x]` + 8 review-loop(impl) 종결 + 메인의 마지막 확인(spec · plan 대장의 `확인 대기` 행 처리).
+task-01~08 전부 `[x]` + 8 review-loop(impl) 종결 + 메인의 마지막 확인(spec · plan 대장의 `확인 대기` 행 처리) + **릴리스 1.7.1 사용자 승인**(D13 — 마지막 확인과 따로 · 메인이 받아 이 세션 지시문의 기결정 절에 싣는다).
 
 ## Steps
 
 모든 Step은 POSIX 기기에서 한다(게이트 ③에 orchestrate 시험이 있다).
+
+### 0. 릴리스 승인 · 재개 판별
+
+1. **승인** — 이 세션 지시문의 기결정 절에 「릴리스 1.7.1 승인(<날짜> · 사용자)」이 있는지 본다. 없으면 **멈추고** 보고한다 — 마지막 확인의 「전부 확인」은 릴리스 승인이 아니다(D13). 위임 세션은 묻지 않는다(승인은 메인이 사용자에게 받는다) · 직접 세션이면 그 터미널에서 사용자에게 묻는다.
+2. **재개 판별** — 이 세션이나 앞 세션이 릴리스 커밋을 이미 만들고 끊겼을 수 있다:
+
+```bash
+git log --format='%H %s' -E --grep='^release: 1\.7\.1 ' 28f5d2a..HEAD
+```
+
+- **0줄 = 새 릴리스 경로**: Step 1~6을 차례로 한다.
+- **1줄 = 재개 경로**: 그 커밋을 검증한다 — `git show --stat --format= <그 SHA>`가 `dev-workflow/.claude-plugin/plugin.json` 1 file · 1 insertion · 1 deletion뿐이고, `git show --format= <그 SHA> | grep -E '^[-+][^-+]'`가 `-  "version": "1.7.0",` · `+  "version": "1.7.1",` 두 줄뿐이며, 본문(`git show -s --format=%B <그 SHA>`)에 Step 4의 안내 3줄이 있다. 맞으면 게이트 ① · ② · ③(③의 매니페스트 무변경 줄은 빼고 — 그 커밋이 바꾼 것이다)을 다시 통과시킨 뒤 Step 4를 건너뛰고 그 SHA로 Step 5부터 잇는다.
+- **2줄 이상이거나 검증이 어긋나면** 멈추고 보고한다(새 릴리스 커밋을 만들지 않는다).
 
 ### 1. 게이트 ① — impl ledger 종결 행 (impl 절 안에서만 센다)
 
@@ -45,18 +58,26 @@ grep -nE '^\| .*\| 번복 \([^|]*\|$' docs/plans/2026-12-05-post-1-7-0-followups
 
 ### 3. 게이트 ③ — SC-5 전부
 
-엔트리포인트 SC-5 전부를 돌린다. 기대: `check OK` · orchestrate **71/71/0**(출력 파일 꼴 · 괄호 블록 종료 상태 0) · 훅 11/11/0 · orchestrate SKILL.md ≤ 17408 · review-loop SKILL.md ≤ 89505(D27로 통과한 경우 ≤ 89705) · `$숫자` 각 0 · 「무변경 OK」(이 시점에 `.claude-plugin`과 `dev-workflow/.claude-plugin`은 아직 무변경) · AI 서명 0. 하나라도 다르면 멈춘다.
+엔트리포인트 SC-5 전부를 돌린다. 기대: `check OK` · orchestrate **71/71/0**(출력 파일 꼴 · 괄호 블록 종료 상태 0) · 훅 11/11/0 · orchestrate SKILL.md ≤ 17408 · review-loop SKILL.md ≤ 89505(D27로 통과한 경우 ≤ 89705) · `$숫자` 각 0 · 「무변경 OK」 · AI 서명 0. 새 릴리스 경로면 매니페스트 무변경도 명령으로 본다(SC-5의 무변경 줄에는 `dev-workflow/.claude-plugin`이 없다):
+
+```bash
+git diff --exit-code 1b06f50 -- dev-workflow/.claude-plugin && echo "매니페스트 무변경"
+```
+
+하나라도 다르면 멈춘다.
 
 ### 4. version — 단독 커밋
 
-**재개 분기 먼저** — 이 세션이나 앞 세션이 릴리스 커밋을 이미 만들고 끊겼을 수 있다: `git log --format='%H %s' -E --grep='^release: 1\.7\.1 ' 28f5d2a..HEAD`가 한 줄이면 그 커밋을 검증한다 — `git show --stat --format= <그 SHA>`가 `dev-workflow/.claude-plugin/plugin.json` 1 file · 1 insertion · 1 deletion뿐이고 `git show <그 SHA> -- dev-workflow/.claude-plugin/plugin.json`이 `"version": "1.7.0"` → `"version": "1.7.1"` 한 줄 바꿈이며 본문에 아래 안내 3줄이 있으면 이 Step을 건너뛰고 그 SHA로 Step 5부터 잇는다. 둘 이상이거나 검증이 어긋나면 멈추고 보고한다(새 릴리스 커밋을 만들지 않는다). 없으면 아래대로 한다.
+재개 경로(Step 0 — 릴리스 커밋이 이미 있다)면 이 Step을 건너뛴다.
 
 `dev-workflow/.claude-plugin/plugin.json`의 `"version": "1.7.0"`을 `"version": "1.7.1"`로 바꾼다(그 밖의 필드 무변경).
 
 ```bash
 grep -c '"version": "1.7.1"' dev-workflow/.claude-plugin/plugin.json   # 1
-git diff --stat                                                          # plugin.json 1 file · 1 insertion · 1 deletion
+git status --short                                                       # ` M dev-workflow/.claude-plugin/plugin.json` 한 줄뿐(다른 줄 · 스테이징된 줄이 있으면 멈춘다)
 git add dev-workflow/.claude-plugin/plugin.json
+git diff --cached --stat                                                 # plugin.json 1 file · 1 insertion · 1 deletion뿐 — 다른 파일이 있으면 커밋하지 않고 멈춘다
+git diff --cached | grep -E '^[-+][^-+]'                                 # -  "version": "1.7.0", · +  "version": "1.7.1", 두 줄뿐
 git commit -F - <<'MSG'
 release: 1.7.1 — 위임 운영 규칙의 빈 곳(원격 기준 값 · 알려진 접촉 한 번) · 낡은 문구 정리 · 시험 1건 · review-loop 분량 여유(impl 적대검증 <결과 한 줄>)
 
@@ -89,11 +110,12 @@ push · 머지 · 설치를 **하지 않고** 보고의 「승인 대기(바깥 
 
 ## Acceptance Criteria
 
-- 게이트 ①②③ 통과 · `plugin.json` version 1.7.1 단독 커밋(description 무변경 · AC12) · 릴리스 커밋 본문에 릴리스 안내 3줄 · AI 서명 · 트레일러 0.
+- 릴리스 승인 확인(Step 0) · 게이트 ①②③ 통과 · `plugin.json` version 1.7.1 단독 커밋(description 무변경 · AC12) · 릴리스 커밋 본문에 릴리스 안내 3줄 · AI 서명 · 트레일러 0.
 - push · 머지 · 설치는 이 task에서 일어나지 않았다(보고의 「승인 대기(바깥 일)」에만 있다).
 
 ## Cautions
 
+- **릴리스 승인 없이 버전을 올리지 마라. 이유: D13 — 릴리스도 마지막 확인 뒤 건마다 사용자 승인이다(「전부 확인」은 대신 정한 것의 확인일 뿐이다).**
 - **version 외의 파일을 릴리스 커밋에 섞지 마라. 이유: 릴리스 커밋은 설치 사용자가 받는 경계다 — 검토받지 않은 변경이 섞이면 안 된다.**
 - **게이트 ①을 엔트리포인트 전체에 grep하지 마라. 이유: ⑥ — plan ledger 절의 종결 행까지 세어 2가 나온다(1.7.0 task-10이 겪은 일). impl 절로 잘라 센다.**
 - **게이트 ②의 번복 검사(뒤 블록)를 빼지 마라. 이유: 번복 수정 세션이 파일을 바꾼 뒤 다시 띄우면 게이트 ①의 impl 종결 행 · 대장 `확인 대기` 0만으로는 수정분이 검토 없이 릴리스에 들어간다.**

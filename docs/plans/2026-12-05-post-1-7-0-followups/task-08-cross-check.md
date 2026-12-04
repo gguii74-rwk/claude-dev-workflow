@@ -148,10 +148,13 @@ git log --format=%B 1b06f50..HEAD | grep -ciE 'co-authored|generated with|claude
 
 ### Step 10 — 결과
 
-어긋남 0이면 커밋 없이 「검사 n건 통과 · 어긋남 0」을 보고한다. 어긋남이 있으면 그 자리만 해당 task의 편집 블록대로 고쳐 SC-5를 다시 돌리고 1커밋:
+어긋남 0이면 커밋 없이 「검사 n건 통과 · 어긋남 0」을 보고한다. 어긋남이 있으면 그 자리만 해당 task의 편집 블록대로 고치고, **고친 파일만 먼저 스테이징한 뒤**(SC-5의 분량 줄은 스테이징한 blob을 잰다 — 그래야 검사한 것이 곧 커밋할 것이다) SC-5와 그 정정이 닿는 Step을 다시 돌려 통과하면 그 인덱스를 그대로 1커밋한다(`-a` 없이):
 
 ```bash
-git commit -am "fix(<대상>): 교차 검증 어긋남 정정 — <무엇을 · 어느 AC> (1.7.1 task-08)"
+git add <고친 파일들>
+git diff --cached --stat                                       # 고친 파일만
+# SC-5 전부 + 영향받은 Step 다시
+git commit -m "fix(<대상>): 교차 검증 어긋남 정정 — <무엇을 · 어느 AC> (1.7.1 task-08)"
 ```
 
 ## Acceptance Criteria
