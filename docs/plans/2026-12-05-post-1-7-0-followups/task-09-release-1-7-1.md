@@ -34,7 +34,7 @@ git log --format='%H %s' -E --grep='^release: 1\.7\.1 ' 28f5d2a..HEAD
 ```
 
 - **0줄 = 새 릴리스 경로**: Step 1~6을 차례로 한다.
-- **1줄 = 재개 경로**: 그 커밋을 검증한다 — `git show --stat --format= <그 SHA>`가 `dev-workflow/.claude-plugin/plugin.json` 1 file · 1 insertion · 1 deletion뿐이고, `git show --format= <그 SHA> | grep -E '^[-+][^-+]'`가 `-  "version": "1.7.0",` · `+  "version": "1.7.1",` 두 줄뿐이며, 본문(`git show -s --format=%B <그 SHA>`)에 Step 4의 안내 3줄이 있다. 그리고 **지금 상태가 그 릴리스를 담고 있다** — `git merge-base --is-ancestor <그 SHA> HEAD`가 성공 · `git log --format=%H <그 SHA>..HEAD -- dev-workflow/.claude-plugin`이 빈 출력(그 뒤에 매니페스트를 바꾼 커밋 — 되돌림 포함 — 이 없다) · `git diff --exit-code HEAD -- dev-workflow/.claude-plugin`와 `git diff --cached --exit-code -- dev-workflow/.claude-plugin`가 성공(작업 트리 · 인덱스에도 변경 없음) · `grep -c '"version": "1.7.1"' dev-workflow/.claude-plugin/plugin.json` = 1. 다 맞으면 게이트 ① · ② · ③(③의 매니페스트 무변경 줄은 빼고 — 그 커밋이 바꾼 것이다)을 다시 통과시킨 뒤 Step 4를 건너뛰고 그 SHA로 Step 5부터 잇는다.
+- **1줄 = 재개 경로**: 그 커밋을 검증한다 — `git show --stat --format= <그 SHA>`가 `dev-workflow/.claude-plugin/plugin.json` 1 file · 1 insertion · 1 deletion뿐이고, `git show --format= <그 SHA> | grep -E '^[-+][^-+]'`가 `-  "version": "1.7.0",` · `+  "version": "1.7.1",` 두 줄뿐이며, 본문(`git show -s --format=%B <그 SHA>`)에 Step 4의 안내 3줄이 있다. 그리고 **지금 상태가 그 릴리스를 담고 있다** — `git merge-base --is-ancestor <그 SHA> HEAD`가 성공 · `git log --format=%H <그 SHA>..HEAD -- dev-workflow/.claude-plugin`이 빈 출력(그 뒤에 매니페스트를 바꾼 커밋 — 되돌림 포함 — 이 없다) · `git diff --exit-code HEAD -- dev-workflow/.claude-plugin`와 `git diff --cached --exit-code -- dev-workflow/.claude-plugin`가 성공(작업 트리 · 인덱스에도 변경 없음) · `grep -c '"version": "1.7.1"' dev-workflow/.claude-plugin/plugin.json` = 1. 다 맞으면 게이트 ①(마지막 줄 대신 Step 1의 「재개 경로」 블록으로 — 대조 범위를 그 릴리스 커밋 앞뒤로 나눈다) · ② · ③(③의 매니페스트 무변경 줄은 빼고 — 그 커밋이 바꾼 것이다)을 다시 통과시킨 뒤 Step 4를 건너뛰고 그 SHA로 Step 5부터 잇는다.
 - **2줄 이상이거나 검증이 어긋나면** 멈추고 보고한다(새 릴리스 커밋을 만들지 않는다).
 
 ### 1. 게이트 ① — impl ledger 종결 행 (impl 절 안에서만 센다)
@@ -54,6 +54,17 @@ git diff --name-only "$R"..HEAD | grep -vxE 'docs/plans/2026-12-05-post-1-7-0-fo
 ```
 
 `검토 HEAD`가 없거나 HEAD의 조상이 아니면 멈춘다(`$R`이 비면 범위 `..HEAD`가 빈 diff가 되어 검사가 헛통과하므로 첫 줄에서 막는다). 마지막 줄이 0이 아니면 검토 뒤에 기록 문서 밖의 파일이 바뀐 것이다 — 번복 수정이었다면 그 소멸 확인 라운드가 impl 절에 새 `검토 HEAD`를 남겨야 하고, 그 기록이 없으면 **멈춘다**.
+
+**재개 경로**(Step 0에서 검증한 릴리스 커밋이 있다 — 그 SHA를 `S`로 둔다)면 마지막 줄 대신 아래 블록으로 본다. `"$R"..HEAD`에는 승인받은 릴리스 커밋의 `plugin.json`이 들어 있어 마지막 줄이 1이 되기 때문이다 — 범위를 「검토 HEAD → 릴리스 부모」와 「릴리스 → 지금」으로 나누고, 그 사이의 릴리스 커밋 한 건(Step 0에서 `plugin.json` 버전 한 줄뿐임을 검증했다)만 허용한다:
+
+```bash
+S=<Step 0에서 검증한 릴리스 커밋 SHA>
+git merge-base --is-ancestor "$R" "$S^" && echo "검토 HEAD는 릴리스 부모의 조상" || echo "검토 HEAD가 릴리스 앞에 없다 — 멈춘다"
+git diff --name-only "$R" "$S^" | grep -vxE 'docs/plans/2026-12-05-post-1-7-0-followups\.md|docs/specs/2026-12-04-post-1-7-0-followups\.md' | wc -l   # 0
+git diff --name-only "$S"..HEAD | grep -vxE 'docs/plans/2026-12-05-post-1-7-0-followups\.md|docs/specs/2026-12-04-post-1-7-0-followups\.md' | wc -l   # 0
+```
+
+첫 줄이 「멈춘다」거나 두 수 중 하나라도 0이 아니면 **멈춘다** — 검토 뒤에 릴리스 커밋 말고 기록 문서 밖의 변경이 있다는 뜻이다.
 
 ### 2. 게이트 ② — 확인 대기 대장
 
@@ -131,6 +142,7 @@ push · 머지 · 설치를 **하지 않고** 보고의 「승인 대기(바깥 
 - **version 외의 파일을 릴리스 커밋에 섞지 마라. 이유: 릴리스 커밋은 설치 사용자가 받는 경계다 — 검토받지 않은 변경이 섞이면 안 된다.**
 - **게이트 ①을 엔트리포인트 전체에 grep하지 마라. 이유: ⑥ — plan ledger 절의 종결 행까지 세어 2가 나온다(1.7.0 task-10이 겪은 일). impl 절로 잘라 센다.**
 - **게이트 ①의 `검토 HEAD` 대조를 빼지 마라. 이유: 종결 행의 개수와 문구만으로는 검토 뒤에 바뀐 구현 파일을 잡지 못한다(번복 수정 · 재실행 경로).**
+- **재개 경로에서 게이트 ①의 범위를 `"$R"..HEAD` 하나로 대조하지 마라. 이유: 승인받은 릴리스 커밋의 `plugin.json`이 걸려 정상 재개가 막힌다(C2-N1) — 범위를 릴리스 커밋 앞뒤로 나누고, 버전 한 줄만 바꾼 그 커밋 한 건만 허용한다.**
 - **게이트 ②의 번복 검사(뒤 블록)를 빼지 마라. 이유: 번복 수정 세션이 파일을 바꾼 뒤 다시 띄우면 게이트 ①의 impl 종결 행 · 대장 `확인 대기` 0만으로는 수정분이 검토 없이 릴리스에 들어간다.**
 - **게이트 ②가 0이 아닌데 넘어가지 마라. 이유: 위임으로 돈 일이 「대신 정한 것」의 확인 없이 릴리스로 넘어가면 안 된다(1.7.0 반목표 5).**
 - **위임 세션이면 push를 묻지도 하지도 마라. 이유: 바깥 일 — 「승인 대기(바깥 일)」로 보고하고 메인 · 사용자가 정한다(D13).**
